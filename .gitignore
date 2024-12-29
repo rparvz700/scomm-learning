@@ -1,0 +1,8 @@
+.idea
+/public/uploads/*
+/public/assets/images
+.env
+/vendor
+/public/storage
+/storage/*.key
+/storage/logs/*.log

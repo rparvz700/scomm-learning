@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SComm Certificate</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap');
+        @import url('https://fonts.cdnfonts.com/css/montserrat');
+        * {	margin: 0;padding: 0;box-sizing: border-box; }
+        body {
+            -webkit-print-color-adjust: exact;
+            font-family: 'montserrat';
+            color: #232835;
+            font-size: 21px;
+            font-weight: 500;
+        }
+        @page { margin: 0px; }
+        main {
+            margin: auto;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-image: url('{{ asset('assets/images/certificate-bg.png') }}');
+        }
+        h2 {
+            font-size: 33px;
+            font-weight: 500;
+        }
+        h3 {
+            font-weight: 500;
+        }
+        h2.title {
+            padding-top: 200px;
+            margin-top: 30px;
+            text-transform: uppercase;
+            font-size: 48px;
+            color: #0a0a0a;
+        }
+        h2.name {
+            margin-bottom: 30px;
+            margin-top: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            text-underline: #0a0a0a;
+            text-decoration: underline;
+            text-underline-offset: 1em;
+        }
+        h3.course {
+            font-size: 16px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        p.grey-text {
+            color: #adadad;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .signature {
+            margin-top: 80px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h2 class="title">Certificate</h2>
+    <p>OF COMPLETION</p>
+    <h2 class="name">{{ $name }}</h2>
+    <p>IS HEREBY AWARDED THIS CERTIFICATE FOR THE SUCCESSFUL COMPLETION OF</p>
+    <h3 class="course">{{ $course_title }} ON {{ $date_compl }}</h3>
+
+    <img class="signature" src="{{ asset('assets/images/chro_sig.png') }}" alt="">
+
+</main>
+</body>
+</html>
