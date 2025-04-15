@@ -174,7 +174,7 @@
                     <div class="lecture-attachments border p-3 mt-5">
 
                         @foreach($lecture->attachments as $attachment)
-{{--                            {{ dd($attachment->media) }}--}}
+                            {{--                            {{ dd($attachment->media) }}--}}
                         
                             @if($attachment->media->mime_type == "application/pdf" && strpos($attachment->media->slug_ext, "no-preview") === false)
                                 @include(theme('template-part.pdf-frame'), ['content' => $attachment->media])

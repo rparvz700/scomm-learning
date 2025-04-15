@@ -148,6 +148,18 @@ class Course extends Model
         */
     }
 
+    public function completed_date(){
+        $user_id = Auth::user()->id;
+        $completed = Complete::whereUserId($user_id)->whereCourseId($this->id)->orderBy("id", "desc")->first();
+        
+        if($completed){
+            return $completed->completed_at;
+        } else {
+            return "";
+        }
+
+    }
+
     public function getBenefitsArrAttribute(){
         if ( ! $this->benefits){
             return null;
@@ -371,14 +383,19 @@ class Course extends Model
         $user = Auth::user();
         $isEnrol = $user->isEnrolled($this->id);
 
-        foreach ($dripSections as $dripSection){
-            if ($dripSection->unlock_date && strtotime($dripSection->unlock_date) > $time ){
+        foreach ($dripSections as $dripSection) {
+            if ($dripSection->unlock_date && strtotime($dripSection->unlock_date) > $time) {
                 $dripSectionIds[] = $dripSection->id;
-            }elseif ($dripSection->unlock_days && $dripSection->unlock_days > 0 ){
+            } elseif ($dripSection->unlock_days && $dripSection->unlock_days > 0) {
+                if (!$isEnrol || !$isEnrol->enrolled_at) { 
+                    // If not enrolled or enrolled_at is missing, skip processing
+                    continue;
+                }
+        
                 $unlock_date = Carbon::parse($isEnrol->enrolled_at)->addDays($dripSection->unlock_days);
                 $now = Carbon::now();
-
-                if ($unlock_date->gt($now)){
+        
+                if ($unlock_date->gt($now)) {
                     $dripSectionIds[] = $dripSection->id;
                 }
             }

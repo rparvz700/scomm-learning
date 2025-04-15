@@ -21,7 +21,8 @@
             $drip_items = $course->drip_items;
             $review = has_review($auth_user->id, $course->id);
             $completed_percent = $course->completed_percent();
-            $date_complete = date("d M Y");
+            //$date_complete = date("d M Y");
+            $date_complete = $course->completed_date() ? \Carbon\Carbon::parse($course->completed_date())->format('d M Y') : '';
         @endphp
 
         @php do_action('lecture_single_before_progressbar', $course, $content); @endphp

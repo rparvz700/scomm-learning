@@ -57,11 +57,11 @@ function dashboard_menu(){
             'icon' => '<i class="la la-pencil-square-o"></i>',
             'is_active' => request()->is('dashboard/enrolled-courses*'),
         ],
-        'wishlist' => [
-            'name' => __t('wishlist'),
-            'icon' => '<i class="la la-heart-o"></i>',
-            'is_active' => request()->is('dashboard/wishlist*'),
-        ],
+        // 'wishlist' => [
+        //     'name' => __t('wishlist'),
+        //     'icon' => '<i class="la la-heart-o"></i>',
+        //     'is_active' => request()->is('dashboard/wishlist*'),
+        // ],
         'reviews_i_wrote' => [
             'name' => __t('reviews'),
             'icon' => '<i class="la la-star-half-alt"></i>',

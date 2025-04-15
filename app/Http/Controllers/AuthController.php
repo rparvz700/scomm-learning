@@ -27,6 +27,7 @@ class AuthController extends Controller
             'email' => 'required|email',
             'password' => 'required'
         ];
+        // dd($request->all());
 
 
         $this->validate($request, $rules);
@@ -37,7 +38,7 @@ class AuthController extends Controller
         ];
 
 
-        if ( Auth::attempt($credential, $request->remember_me)){
+        if ( Auth::attempt($credential, $request->has('remember'))){
             $auth = Auth::user();
 
             // if(Auth::user()->company_name == 'stl'){

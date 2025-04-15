@@ -326,14 +326,14 @@
                                                 <div class="course-curriculum-item border-top pl-4 d-flex">
                                                     <p class="curriculum-item-title m-0 flex-grow-1 text-light">
 
-                                                        <a href="{{route('single_'.$item->item_type, [$course->slug, $item->id ] )}}">
+                                                        <!-- <a href="{{route('single_'.$item->item_type, [$course->slug, $item->id ] )}}"> -->
                                                             <span class="curriculum-item-icon mr-2 text-light">
                                                                 {!! $item->icon_html !!}
                                                             </span>
                                                             <span class="curriculum-item-title text-light">
                                                                 {{clean_html($item->title)}}
                                                             </span>
-                                                        </a>
+                                                        <!-- </a> -->
                                                     </p>
 
                                                     <p class="course-section-item-details d-flex m-0">

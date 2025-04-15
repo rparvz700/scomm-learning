@@ -269,10 +269,23 @@ class QuizController extends Controller
                     }
                     else $r_answer = $option->id;
                 }elseif ($question->type === 'checkbox'){
-                    $options = QuestionOption::whereQuestionId($question_id)->whereIsCorrect(1)->pluck('id')->toArray();
-                    if ( ! count(array_diff($options, json_decode($answer, true)))){
+                    $correctOptions = QuestionOption::whereQuestionId($question_id)
+                        ->whereIsCorrect(1)
+                        ->pluck('id')
+                        ->toArray();
+                    
+                    $userAnswers = json_decode($answer, true);
+
+                    // Get incorrect options (that are not in correctOptions)
+                    $incorrectAnswers = array_diff($userAnswers, $correctOptions);
+
+                    // Check if user selected exactly the correct answers (no extras)
+                    if (!count($incorrectAnswers) && !count(array_diff($correctOptions, $userAnswers))) {
                         $is_correct = 1;
                         $r_score = $question->score;
+                    } else {
+                        $is_correct = 0; // Mark as incorrect if wrong options are selected
+                        $r_score = 0; // No score if incorrect answer is given
                     }
                 }
 

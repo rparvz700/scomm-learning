@@ -314,7 +314,7 @@
                                     </p>
                                 </div>
                                 <div class="col-6 text-left">
-                                    <img src="{{ asset('assets/images/joinus.jpg') }}" height="250" width="280" alt="">
+                                    <img class="rounded-border-6" src="{{ asset('assets/images/joinus.jpg') }}" height="250" width="280" alt="">
                                 </div>
                             </div>
 
@@ -400,7 +400,7 @@
                                     </p>
                                 </div>
                                 <div class="col-6 text-left">
-                                    <img src="{{ asset('assets/images/dive.jpg') }}" height="250" width="250" alt="">
+                                    <img class="rounded-border-6" src="{{ asset('assets/images/dive.jpg') }}" height="250" width="250" alt="">
                                 </div>
                             </div>
 

@@ -29,27 +29,52 @@ class ApiController extends Controller
             'phone' => 'required',
             'email' => 'required|email|max:255|unique:users'
         ];
+    
+        $validator = \Validator::make($request->all(), $rules);
+    
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+    
+        try {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => bcrypt("abc123"),
+                'user_type' => "student",
+                'active_status' => 1,
+                'emp_id' => $request->hr_id,
+                'gender' => $request->gender,
+                'company_name' => $request->company_name,
+                'job_title' => $request->designation,
+                'phone' => $request->phone,
+                'address' => null,
+                'city' => null,
+                'zip_code' => null,
+                'postcode' => null,
+                'about_me' => null
+            ]);
+    
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User creation failed'
+                ], 500);
+            }
+    
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred',
+                'error' => $e->getMessage()
+            ], 500);
+        }
 
-        $this->validate($request, $rules);
-
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => bcrypt("abc123"),
-            'user_type' => "student",
-            'active_status' => 1,
-            'emp_id' => $request->hr_id,
-            'gender' => $request->gender,
-            'company_name' => $request->company_name,
-            'job_title' => $request->designation,
-            'phone' => $request->phone,
-            'address' => "\N",
-            'city' => "\N",
-            'zip_code' => "\N",
-            'postcode' => "\N",
-            'about_me' => "\N"
-
-        ]);
 
         if($request->company_name == "stl"){
             $course_id = 8;
@@ -63,6 +88,12 @@ class ApiController extends Controller
         $enroll->status = "success";
 
         $enroll->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User created successfully',
+            'user' => $user
+        ], 201);
 
         return "successfully inserted in Learning Portal";
     }
