@@ -917,17 +917,28 @@ through the SComm Portal. Welcome aboard!
         $course_title = $course->title;
         $date_compl = $request->date_compl;
 
-        $pdf = PDF::loadView('pdf.certificate', compact('name', 'course_title', 'date_compl'), [],
+        // $pdf = PDF::loadView('pdf.certificate', compact('name', 'course_title', 'date_compl'), [],
+        //     [
+        //         'title' => 'Certificate',
+        //         'orientation' => 'L'
+        //     ]);
+            
+        $pdf = PDF::loadView(
+            'pdf.certificate',
+            compact('name', 'course_title', 'date_compl'),
+            [],
             [
                 'title' => 'Certificate',
-                'orientation' => 'L'
-            ]);
-            
+                'orientation' => 'L',
+                'tempDir' => storage_path('app/mpdf') // 🔥 FORCE FIX
+            ]
+        );
         // return $pdf->stream('certificate.pdf');
 
         return $pdf->download('certificate.pdf');
         // return $pdf->stream('certificate.pdf');
     }
+
     public function acknowledgementDownload(Request $request)
     {
 
@@ -938,11 +949,22 @@ through the SComm Portal. Welcome aboard!
         $employee_id = $request->emp_id;
         $date_acknowledged = $request->date_ackn;
 
-        $pdf = PDF::loadView('pdf.acknowledgement', compact('name', 'employee_id', 'date_acknowledged'), [],
+        // $pdf = PDF::loadView('pdf.acknowledgement', compact('name', 'employee_id', 'date_acknowledged'), [],
+        //     [
+        //         'title' => 'Acknowledgment',
+        //         'orientation' => 'P'
+        //     ]);
+
+        $pdf = PDF::loadView(
+            'pdf.acknowledgement',
+            compact('name', 'employee_id', 'date_acknowledged'),
+            [],
             [
                 'title' => 'Acknowledgment',
-                'orientation' => 'P'
-            ]);
+                'orientation' => 'P',
+                'tempDir' => storage_path('app/mpdf') // 🔥 FORCE FIX
+            ]
+        );
 
         return $pdf->download('acknowledgement.pdf');
         // return $pdf->stream('certificate.pdf');
@@ -956,7 +978,7 @@ through the SComm Portal. Welcome aboard!
 
         // $attempts = Attempt::whereQuizId(38)->whereStatus('finished')->get(); // for SComm
         $attempts = Attempt::whereQuizId(65)->whereStatus('finished')->get(); // for Stl
-//        dd($attempts);
+        //        dd($attempts);
 
         foreach ($attempts as $attempt){
         //    dd($attempt);
@@ -975,7 +997,7 @@ through the SComm Portal. Welcome aboard!
             $storagePath = '/acknowledgement_stl/'.$employee_id.'_'.$name.'.pdf'; // Specify the desired storage path
 
             \Storage::put($storagePath, $pdfContent);
-//            dd($storagePath);
+        //            dd($storagePath);
         }
 
         return 'success';

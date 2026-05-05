@@ -1,21 +1,23 @@
 <?php
 
-function generateBreadcrumb($category){
-    $homeUrl = "<li class='breadcrumb-item'><a href='".route('home')."'><i class='la la-home'></i>  ".__t('home')."</a></li><li class='breadcrumb-item'><a href='".route('categories')."'>".__t('topics')."</a></li>";
+if ( ! function_exists('generateBreadcrumb')){
+    function generateBreadcrumb($category){
+        $homeUrl = "<li class='breadcrumb-item'><a href='".route('home')."'><i class='la la-home'></i>  ".__t('home')."</a></li><li class='breadcrumb-item'><a href='".route('categories')."'>".__t('topics')."</a></li>";
 
-    $breadCumb = "<ol class='breadcrumb mb-0'>".$homeUrl;
+        $breadCumb = "<ol class='breadcrumb mb-0'>".$homeUrl;
 
-    $html = "<li class='breadcrumb-item active'>{$category->category_name}</li>";
+        $html = "<li class='breadcrumb-item active'>{$category->category_name}</li>";
 
-    while ($category->parent_category){
-        $category = $category->parent_category;
-        $currentName = "<li class='breadcrumb-item'><a href='".route('category_view', $category->slug)."'>{$category->category_name}</a></li>";
+        while ($category->parent_category){
+            $category = $category->parent_category;
+            $currentName = "<li class='breadcrumb-item'><a href='".route('category_view', $category->slug)."'>{$category->category_name}</a></li>";
 
-        $html = $currentName.' '.$html;
+            $html = $currentName.' '.$html;
+        }
+        $breadCumb .= $html.'</ol>';
+
+        return $breadCumb;
     }
-    $breadCumb .= $html.'</ol>';
-
-    return $breadCumb;
 }
 
 

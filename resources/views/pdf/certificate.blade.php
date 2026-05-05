@@ -75,7 +75,7 @@
     <p>IS HEREBY AWARDED THIS CERTIFICATE FOR THE SUCCESSFUL COMPLETION OF</p>
     <h3 class="course">{{ $course_title }} ON {{ $date_compl }}</h3>
 
-    <img class="signature" src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/images/chro_sig.png'))) }}" alt="">
+    <img class="signature" style="height: 100px;" src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/images/chro_sig2.png'))) }}" alt="">
 
 </main>
 </body>

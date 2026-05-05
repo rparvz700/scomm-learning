@@ -20,11 +20,6 @@ Route::get('/', 'HomeController@index')->name('home');
 Route::get('clear', 'HomeController@clearCache')->name('clear_cache');
 
 
-Route::get('installations', 'InstallationController@installations')->name('installations');
-Route::get('installations/step/2', 'InstallationController@installationsTwo')->name('installations_step_two');
-Route::post('installations/step/2', 'InstalladtionController@installationPost');
-Route::get('installations/step/final', 'InstallationController@installationFinal')->name('installation_final');
-
 /**
  * Authentication
  */
@@ -44,33 +39,35 @@ Route::post('forgot-password/reset/{token}', 'AuthController@passwordReset');
 Route::get('profile/{id}', 'UserController@profile')->name('profile');
 Route::get('review/{id}', 'UserController@review')->name('review');
 
+Route::group(['middleware' => ['auth'] ], function() {
 
-Route::get('courses', 'HomeController@courses')->name('courses');
-Route::get('featured-courses', 'HomeController@courses')->name('featured_courses');
-Route::get('popular-courses', 'HomeController@courses')->name('popular_courses');
+    Route::get('courses', 'HomeController@courses')->name('courses');
+    Route::get('featured-courses', 'HomeController@courses')->name('featured_courses');
+    Route::get('popular-courses', 'HomeController@courses')->name('popular_courses');
 
-Route::get('courses/{slug?}', 'CourseController@view')->name('course');
-Route::get('courses/{slug}/lecture/{lecture_id}', 'CourseController@lectureView')->name('single_lecture');
-Route::get('courses/{slug}/assignment/{assignment_id}', 'CourseController@assignmentView')->name('single_assignment');
-Route::get('courses/{slug}/quiz/{quiz_id}', 'QuizController@quizView')->name('single_quiz');
-Route::get('courses/{slug}/quiz-timer/{quiz_id}', 'QuizController@quizTimer')->name('single_quiz_timer');
+    Route::get('courses/{slug?}', 'CourseController@view')->name('course');
+    Route::get('courses/{slug}/lecture/{lecture_id}', 'CourseController@lectureView')->name('single_lecture');
+    Route::get('courses/{slug}/assignment/{assignment_id}', 'CourseController@assignmentView')->name('single_assignment');
+    Route::get('courses/{slug}/quiz/{quiz_id}', 'QuizController@quizView')->name('single_quiz');
+    Route::get('courses/{slug}/quiz-timer/{quiz_id}', 'QuizController@quizTimer')->name('single_quiz_timer');
 
 
-Route::get('topics', 'CategoriesController@home')->name('categories');
-Route::get('topics/{category_slug}', 'CategoriesController@show')->name('category_view');
-//Get Topics Dropdown for course creation category select
-Route::post('get-topic-options', 'CategoriesController@getTopicOptions' )->name('get_topic_options');
+    Route::get('topics', 'CategoriesController@home')->name('categories');
+    Route::get('topics/{category_slug}', 'CategoriesController@show')->name('category_view');
+    //Get Topics Dropdown for course creation category select
+    Route::post('get-topic-options', 'CategoriesController@getTopicOptions' )->name('get_topic_options');
 
-Route::post('courses/free-enroll', 'CourseController@freeEnroll')->name('free_enroll');
+    Route::post('courses/free-enroll', 'CourseController@freeEnroll')->name('free_enroll');
 
-//Attachment Download
-Route::get('attachment-download/{hash}', 'CourseController@attachmentDownload')->name('attachment_download');
-Route::get('certificate-download/{course_id}', 'CourseController@pdfDownload')->name('certificate_download');
-Route::get('acknowledgement-download', 'CourseController@acknowledgementDownload')->name('acknowledgement_download');
+    //Attachment Download
+    Route::get('attachment-download/{hash}', 'CourseController@attachmentDownload')->name('attachment_download');
+    Route::get('certificate-download/{course_id}', 'CourseController@pdfDownload')->name('certificate_download');
+    Route::get('acknowledgement-download', 'CourseController@acknowledgementDownload')->name('acknowledgement_download');
 
-Route::get('acknowledgement-store', 'CourseController@acknowledgementStore')->name('acknowledgement_store');
+    Route::get('acknowledgement-store', 'CourseController@acknowledgementStore')->name('acknowledgement_store');
 
-Route::get('payment-thank-you/{transaction_id?}', 'PaymentController@thankYou')->name('payment_thank_you_page');
+    Route::get('payment-thank-you/{transaction_id?}', 'PaymentController@thankYou')->name('payment_thank_you_page');
+});
 
 Route::group(['prefix'=>'login'], function(){
     //Social login route

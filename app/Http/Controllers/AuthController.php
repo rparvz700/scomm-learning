@@ -118,9 +118,13 @@ class AuthController extends Controller
 
     public function callback()
     {
-        $user = Socialite::with('keycloak')->user();
-//        dd($user);
+        // dd("ok");
+        // dd(config('services.keycloak.guzzle'));
 
+        $guzzleClient = new \GuzzleHttp\Client(['verify' => false]);
+
+        $user = Socialite::with('keycloak')->setHttpClient($guzzleClient)->user();
+        
         if (!$user) {
             return redirect()->route('login.keycloak');
         }
@@ -183,7 +187,9 @@ class AuthController extends Controller
             $json_array["body"] = $html;
             $json_object = json_encode($json_array);
             if(!empty($email)){
-                $response = $this->callAPI("POST", "http://172.20.17.50/faisal_generic_services/public/api/send_email_summit_server", $json_object);
+                // $response = $this->callAPI("POST", "http://172.20.17.50/faisal_generic_services/public/api/send_email_summit_server", $json_object);
+                // $response = $this->callAPI("POST", "http://103.26.245.36:9002/api/v1/sendEmail", $json_object);
+                $response = $this->callAPI("POST", "https://oss.summitcommunications.net/api/v1/sendEmail", $json_object);
                 // print_r($response);
                 return back()->with('success', "An email has been sent to you. Please check your inbox!");
 
@@ -236,6 +242,8 @@ class AuthController extends Controller
         }
 
         // OPTIONS:
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
         curl_setopt($curl, CURLOPT_URL, $url);
         curl_setopt($curl, CURLOPT_HTTPHEADER, array(
             'Content-Type: application/json',

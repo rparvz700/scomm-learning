@@ -41,6 +41,15 @@ class ApiController extends Controller
         }
     
         try {
+            $existingUser = User::where('email', $request->email)->first();
+
+            if ($existingUser) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User already exists with this email',
+                    'user' => $existingUser
+                ], 409);
+            }
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,

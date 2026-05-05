@@ -129,7 +129,7 @@ class HomeController extends Controller
     }
 
     public function clearCache(){
-        Artisan::call('debugbar:clear');
+        // Artisan::call('debugbar:clear');
         Artisan::call('view:clear');
         Artisan::call('route:clear');
         Artisan::call('config:clear');

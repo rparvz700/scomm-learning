@@ -12,8 +12,8 @@ use App\Review;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
-require __DIR__.'/helpers.php';
-require __DIR__.'/theme_functions.php';
+require_once  __DIR__.'/helpers.php';
+require_once  __DIR__.'/theme_functions.php';
 
 /**
  * @return string

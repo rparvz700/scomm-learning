@@ -1,7 +1,8 @@
 <?php
 
 // Initialize the filter globals.
-require( dirname( __FILE__ ) . '/TeachifyHook.php' );
+// require( dirname( __FILE__ ) . '/TeachifyHook.php' );
+require_once dirname(__FILE__) . '/TeachifyHook.php';
 
 /** @var TeachifyHook[] $teachify_filter */
 global $teachify_filter, $teachify_actions, $teachify_current_filter;
