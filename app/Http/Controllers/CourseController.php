@@ -790,7 +790,7 @@ through the SComm Portal. Welcome aboard!
 
         complete_content($content, $user);
 
-        $go_content = $content->next;
+        $go_content = $content->getNextContent();
         if ( ! $go_content){
             $go_content = $content;
         }

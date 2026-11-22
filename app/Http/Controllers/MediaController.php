@@ -39,6 +39,7 @@ class MediaController extends Controller
         $allowed_file_types = (array) get_option('allowed_file_types_arr');
 
         if ($request->hasFile('files')){
+            // dd("got file");
             $files = $request->file('files');
 
             try {

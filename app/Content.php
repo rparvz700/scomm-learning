@@ -122,7 +122,45 @@ class Content extends Model
         return $this->hasOne(Content::class, 'course_id', 'course_id')->where('sort_order', $this->sort_order-1)->orderBy('sort_order', 'desc');
     }
     public function next(){
+        
         return $this->hasOne(Content::class, 'course_id', 'course_id')->where('sort_order', $this->sort_order+1)->orderBy('sort_order', 'asc');
+    }
+
+    public function getNextContent()
+    {
+        // 1️⃣ Next content in SAME section
+        $nextInSameSection = self::where('course_id', $this->course_id)
+            ->where('section_id', $this->section_id)
+            ->where('sort_order', '>', $this->sort_order)
+            ->orderBy('sort_order', 'asc')
+            ->first();
+
+        if ($nextInSameSection) {
+            return $nextInSameSection;
+        }
+
+        // ⚠️ Make sure section relation is loaded
+        $currentSection = $this->section;
+
+        if (!$currentSection) {
+            return null;
+        }
+
+        // 2️⃣ Get NEXT section using sort_order
+        $nextSection = Section::where('course_id', $this->course_id)
+            ->where('sort_order', '>', $currentSection->sort_order)
+            ->orderBy('sort_order', 'asc')
+            ->first();
+
+        if (!$nextSection) {
+            return null;
+        }
+
+        // 3️⃣ First content of NEXT section
+        return self::where('course_id', $this->course_id)
+            ->where('section_id', $nextSection->id)
+            ->orderBy('sort_order', 'asc')
+            ->first();
     }
 
     public function is_completed(){

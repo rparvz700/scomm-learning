@@ -1165,6 +1165,7 @@ function course_levels($level = null){
         2 => __t('intermediate'),
         3 => __t('expert'),
         0 => __t('all_level'),
+        4 => __t('all_leader'),
     ];
 
     if ($level !== null){

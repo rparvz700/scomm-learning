@@ -24,7 +24,10 @@ Route::get('clear', 'HomeController@clearCache')->name('clear_cache');
  * Authentication
  */
 
-Route::get('login', 'AuthController@login')->name('login')->middleware('guest');
+Route::get('login', 'AuthController@loginKeycloak')->name('login')->middleware('guest');
+Route::get('local-login', 'AuthController@login')
+    ->name('login.local')
+    ->middleware('guest');
 Route::post('login', 'AuthController@loginPost');
 Route::any('logout', 'AuthController@logoutPost')->name('logout');
 
@@ -106,7 +109,7 @@ Route::group(['middleware' => ['auth'] ], function() {
     Route::post('quiz-start', 'QuizController@start')->name('start_quiz');
     Route::get('quiz/{id}', 'QuizController@quizAttempting')->name('quiz_attempt_url');
 
-//    Route::get('quiz-timer/{id}', 'QuizController@quizTimer')->name('quiz_attempt_timer');
+    //    Route::get('quiz-timer/{id}', 'QuizController@quizTimer')->name('quiz_attempt_timer');
     Route::get('quiz-timer/{id}', 'QuizController@quizTimer')->name('quiz_attempt_timer');
 
     Route::post('quiz/{id}', 'QuizController@answerSubmit');

@@ -69,6 +69,7 @@ return [
     'intermediate'                  => 'Intermediate',
     'expert'                        => 'Expert',
     'all_level'                     => 'All Levels',
+    'all_leader'                     => 'All Leaders',
     'whats_included'                => 'What\'s Included',
     'select_topic'                  => 'Select Topic',
     'topic'                         => 'Topic',

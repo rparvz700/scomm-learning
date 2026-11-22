@@ -22,7 +22,7 @@
                 <div class="row">
                     <div class="col-md-8">
                         <div class="page-header-left">
-                            <h1>{{clean_html($course->title)}} </h1>
+                            <h1>{{clean_html($course->title)}}</h1>
 
 
                             <p>
@@ -215,10 +215,10 @@
 
 
                                         <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/user-infront-pc.png') }}" alt=""></i> {{$lectures_count}} {{__t('lectures')}} </li>
-                                        <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/quiz.png') }}" alt=""></i> {{ $quiz_count }} Quiz </li>
+                                        <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/quiz.png') }}" alt=""></i> {{ $quiz_count }} @if($quiz_count > 1) Quizes @else Quiz @endif </li>
                                         <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/acknowledge.png') }}" alt=""></i> Acknowledgement </li>
-                                        <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/keynote.png') }}" alt=""></i>  Certifications </li>
-                                        <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/people.png') }}" alt=""></i> All Level </li>
+                                        <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/keynote.png') }}" alt=""></i>  Certification </li>
+                                        <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/people.png') }}" alt=""></i> {{course_levels($course->level)}} </li>
                                         @if($assignments_count)
                                             <li> <i class="mr-2 mb-3"><img src="{{ asset('assets/images/icons/quiz.png') }}" alt=""></i> {{$assignments_count}} {{__t('assignments')}}</li>
                                         @endif
@@ -233,9 +233,9 @@
                             <div class="col-md-6">
                                 <div class="course-whats-included-box text-light vertical-center">
                                     <ul class="mt-5">
-                                        <li class="fs-25 d-flex align-items-center mb-5"> <i class="mr-5"><img src="{{ asset('assets/images/icons/timeline.png') }}" alt=""></i> Approx. 1 hour to complete </li>
+                                        <li class="fs-25 d-flex align-items-center mb-5"> <i class="mr-5"><img src="{{ asset('assets/images/icons/timeline.png') }}" alt=""></i> Approx. @if($course->hours_to_complete) {{ $course->hours_to_complete }} @else 1 @endif hour to complete </li>
                                         <li class="fs-25 d-flex align-items-center mb-5"> <i class="mr-5"><img src="{{ asset('assets/images/icons/english.png') }}" alt=""></i> English </li>
-                                        <li class="fs-25 d-flex align-items-center mb-5"> <i class="mr-5"><img src="{{ asset('assets/images/icons/must-do.png') }}" alt=""></i> Must Do for All </li>
+                                        <li class="fs-25 d-flex align-items-center mb-5"> <i class="mr-5"><img src="{{ asset('assets/images/icons/must-do.png') }}" alt=""></i> Must Do for @if($course->level) {{ course_levels($course->level) }} @else All @endif </li>
                                     </ul>
                                 </div>
 

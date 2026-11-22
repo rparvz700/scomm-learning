@@ -16,6 +16,24 @@ use Laravel\Socialite\Facades\Socialite;
 class AuthController extends Controller
 {
 
+    protected $keycloakUrl;
+    protected $clientId;
+    protected $clientSecret;
+
+    public function __construct()
+    {
+        // $clientId = env('KEYCLOAK_CLIENT_ID');
+        // $redirectUri = url('/callback');
+        // $responseType = 'code';
+        // $clientSecret = env('KEYCLOAK_CLIENT_SECRET');
+
+        // $this->middleware('guest')->except('logout');
+        $this->keycloakUrl = config('services.keycloak.base_url') . '/realms/' . config('services.keycloak.realms') . '/protocol/openid-connect';
+
+        $this->clientId = config('services.keycloak.client_id');
+        $this->clientSecret = config('services.keycloak.client_secret');
+    }
+
     public function login(){
         $title = __t('login');
         return view('login', compact('title'));
@@ -99,8 +117,35 @@ class AuthController extends Controller
     }
 
     public function logoutPost(){
-        Auth::logout();
-        return redirect('login');
+        // Auth::logout();
+        // return redirect('login');
+        // dd("ok");
+
+        $client = new \GuzzleHttp\Client();
+        $user = Auth::user();
+        $refresh_token = session()->get('refreshToken');
+
+        $redirectUri = url('/callback');
+        $responseType = 'code';
+
+        try {
+            $res = $client->post($this->keycloakUrl.'/logout', [
+                        'form_params' => [
+                        'client_id' => $this->clientId,
+                        'client_secret' => $this->clientSecret,
+                        'refresh_token' => $refresh_token,
+                    ]
+            ]);
+
+            // Logout the user from Laravel's Auth system
+            Auth::logout();
+
+            return redirect()->route('login');
+        } catch (\Exception $e) {
+            Auth::logout();
+            return redirect()->route('login');
+            // return response()->json(['error' => 'Logout failed '.$e->getMessage()], 500);
+        }
     }
 
     public function forgotPassword(){
@@ -130,6 +175,9 @@ class AuthController extends Controller
         }
 
         $existingUser = User::where('email', $user->getEmail())->first();
+        $keycloakToken = $user->token;
+        $refreshToken = $user->refreshToken;
+
 
         if (!$existingUser) {
             $newUser = User::create([
@@ -140,9 +188,14 @@ class AuthController extends Controller
 
             $remember = true;
             Auth::login($newUser, $remember);
+            session()->put('keycloakToken', $keycloakToken);
+            session()->put('refreshToken', $refreshToken);
         } else {
             $remember = true;
             Auth::login($existingUser, true);
+
+            session()->put('keycloakToken', $keycloakToken);
+            session()->put('refreshToken', $refreshToken);
         }
 
         return redirect()->route('home');
@@ -195,12 +248,12 @@ class AuthController extends Controller
 
             } else {
             return back()->with('error', "Something went wrong!");
-// user_e
-// \url
-// reset pass, forgot pass,
+        // user_e
+        // \url
+        // reset pass, forgot pass,
 
 
-// image resize
+        // image resize
             }
 
 
