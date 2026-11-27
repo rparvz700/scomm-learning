@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 48" width="270" height="48" role="img" aria-labelledby="t">
+  <title id="t">Summit Learning</title>
+  <rect width="48" height="48" rx="10" fill="#26a9e0"/>
+  <path d="M6 38 L21 11 L36 38 Z" fill="#141a4a"/>
+  <path d="M25 38 L34 21 L43 38 Z" fill="#ffffff"/>
+  <path d="M21 11 L25.2 18.6 L21 16.4 L16.8 18.6 Z" fill="#aab1dc"/>
+  <text x="60" y="32" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">Summit <tspan fill="#26a9e0">Learning</tspan></text>
+</svg>

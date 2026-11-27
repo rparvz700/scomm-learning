@@ -1,0 +1,42 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, zip, pdo_sqlite, fileinfo
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build front end
+        run: npm ci && npm run build
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test app bootstrap config database routes tests
+
+      - name: Static analysis (Larastan, baseline in phpstan-baseline.neon)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Security advisories
+        run: composer audit
+
+      - name: Tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test

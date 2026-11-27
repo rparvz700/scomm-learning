@@ -1,0 +1,2 @@
+@props(['row'])
+<a href="{{ route('sessions.show', $row['session']->id) }}" title="{{ $row['session']->title }}" @class(['block truncate rounded-sm px-1.5 py-0.5 text-xs font-bold hover:underline', \App\Support\Focus::css($row['session']->focus), 'line-through opacity-60' => $row['session']->status === 'cancelled', 'ring-1 ring-dashed ring-current' => $row['session']->status === 'draft'])>@if($row['time'])<span class="font-normal">{{ $row['time'] }}</span> @endif{{ $row['session']->title }}</a>

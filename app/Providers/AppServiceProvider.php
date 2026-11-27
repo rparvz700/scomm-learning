@@ -2,143 +2,83 @@
 
 namespace App\Providers;
 
-use App\Option;
+use App\Models\Course;
+use App\Modules\CoursesModule;
+use App\Modules\ModuleRegistry;
+use App\Modules\TrainingModule;
+use App\Policies\CoursePolicy;
+use App\Services\Home\HomeWidgets;
+use App\Services\Home\Widgets\CareerWidget;
+use App\Services\Home\Widgets\LeaderboardWidget;
+use App\Services\Home\Widgets\NewsWidget;
+use App\Services\Home\Widgets\OpenSessionsWidget;
+use App\Services\Home\Widgets\PulseWidget;
+use App\Services\Home\Widgets\ReviewsWidget;
+use App\Services\Home\Widgets\SessionsWidget;
+use App\Services\Home\Widgets\SquizWidget;
+use App\Services\Home\Widgets\TrendingWidget;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
-    public function register()
+    public function register(): void
     {
-        //
+        $this->app->singleton(ModuleRegistry::class, function () {
+            $registry = new ModuleRegistry;
+            $registry->register(new CoursesModule);
+            $registry->register(new TrainingModule);
+
+            return $registry;
+        });
+        $this->app->singleton(HomeWidgets::class, function () {
+            $widgets = new HomeWidgets;
+            foreach ([PulseWidget::class, LeaderboardWidget::class, SessionsWidget::class, TrendingWidget::class, ReviewsWidget::class, SquizWidget::class, NewsWidget::class, OpenSessionsWidget::class, CareerWidget::class] as $class) {
+                $widgets->register(new $class);
+            }
+
+            return $widgets;
+        });
     }
 
-    /**
-     * Bootstrap any application services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
+        // one switch for every e-mail the portal would send (mailables, notifications, password resets): returning false cancels the message
+        Event::listen(MessageSending::class, function (MessageSending $event) {
+            if (config('mail.enabled')) {
+                return null;
+            }
+            Log::info('E-mail not sent because MAIL_ENABLED is off.', ['subject' => $event->message->getSubject()]);
+
+            return false;
+        });
         Schema::defaultStringLength(191);
-        Paginator::useBootstrap();
-
-        if (file_exists(base_path('.env'))) {
-            try {
-                DB::connection()->getPdo();
-
-                /**
-                 * Get option and set it to config
-                 */
-                $options = Option::all()->pluck('option_value', 'option_key')->toArray();
-                $configs = [];
-                $configs['options'] = $options;
-
-                /**
-                 * Get option in some specific way
-                 */
-                $configs['options']['allowed_file_types_arr'] = array_filter(explode(',', array_get($options, 'allowed_file_types')));
-                /**
-                 * Load language file from theme
-                 */
-                $configs['lang_str'] = [];
-                $theme_slug = array_get($options, 'current_theme');
-                if ($theme_slug) {
-                    $local = app()->getLocale();
-                    $language_path = public_path("themes/{$theme_slug}/languages/{$local}.php");
-                    if (file_exists($language_path)) {
-                        $configs['lang_str'] = include_once $language_path;
-                    }
-                }
-                $configs['app.timezone'] = array_get($options, 'default_timezone');
-                $configs['app.url'] = array_get($options, 'site_url');
-                $configs['app.name'] = array_get($options, 'site_title');
-
-                $configs = apply_filters('app_configs', $configs);
-                config($configs);
-
-                /**
-                 * Set dynamic configuration for third party services
-                 */
-
-                /**
-                 * Set dynamic configuration for third party services
-                 */
-                $amazonS3Config = [
-                    'filesystems.disks.s3' =>
-                        [
-                            'driver' => 's3',
-                            'key' => get_option('amazon_key'),
-                            'secret' => get_option('amazon_secret'),
-                            'region' => get_option('amazon_region'),
-                            'bucket' => get_option('bucket'),
-                        ]
-                ];
-
-                $socialConfig['services'] = [
-                    'facebook' => [
-                        'client_id' => get_option('social_login.facebook.app_id'),
-                        'client_secret' => get_option('social_login.facebook.app_secret'),
-                        'redirect' => url('login/facebook/callback'),
-                    ],
-                    'google' => [
-                        'client_id' => get_option('social_login.google.client_id'),
-                        'client_secret' => get_option('social_login.google.client_secret'),
-                        'redirect' => url('login/google/callback'),
-                    ],
-                    'twitter' => [
-                        'client_id' => get_option('social_login.twitter.consumer_key'),
-                        'client_secret' => get_option('social_login.twitter.consumer_secret'),
-                        'redirect' => url('login/twitter/callback'),
-                    ],
-                    'linkedin' => [
-                        'client_id' => get_option('social_login.linkedin.client_id'),
-                        'client_secret' => get_option('social_login.linkedin.client_secret'),
-                        'redirect' => url('login/linkedin/callback'),
-                    ],
-                    'keycloak' => [
-                        'client_id' => env('KEYCLOAK_CLIENT_ID'),
-                        'client_secret' => env('KEYCLOAK_CLIENT_SECRET'),
-                        'redirect' => env('KEYCLOAK_REDIRECT_URI'),
-                        'base_url' => env('KEYCLOAK_BASE_URL'),
-                        'realms' => env('KEYCLOAK_REALM')
-                    ],
-                ];
-                config($socialConfig);
-                config($amazonS3Config);
-
-                /**
-                 * Email from name
-                 */
-
-                $emailConfig = [
-                    'mail.from' =>
-                        [
-                            'address' => get_option('email_address'),
-                            'name' => get_option('site_name'),
-                        ]
-                ];
-                config($emailConfig);
-
-                date_default_timezone_set(array_get($options, 'default_timezone'));
-
-                require get_theme()->path . 'functions.php';
-
-            } catch (\Exception $e) {
-                //
-            }
-        }else{
-            if ( ! strpos(request()->getPathInfo(), 'installations')){
-                die("<script>location.href= '".url('installations')."' </script>");
-            }
+        // The redesigned theme needs its built CSS/JS (npm run build). Without it, quietly keep the classic theme running.
+        if (config('lms.theme') === 'summit' && ! vite_ready()) {
+            Log::warning('LMS_THEME=summit but public/build is missing; using '.config('lms.fallback_theme').'. Run npm run build.');
+            config(['lms.theme' => config('lms.fallback_theme')]);
         }
 
+        if (config('lms.theme') === 'summit') {
+            Paginator::defaultView('pagination.summit');
+            Paginator::defaultSimpleView('pagination.summit');
+        } else {
+            Paginator::useBootstrap();
+        }
+
+        Gate::policy(Course::class, CoursePolicy::class);
+
+        // Admins hold every portal permission (names with a dot, e.g. courses.approve); policies keep their own rules.
+        Gate::before(fn ($user, string $ability) => str_contains($ability, '.') && $user->isAdmin() ? true : null);
+
+        // The signed in user is available to every view as $auth_user (used by the theme templates).
+        View::composer('*', fn (\Illuminate\View\View $view) => $view->with('auth_user', Auth::user()));
     }
 }

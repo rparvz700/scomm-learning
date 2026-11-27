@@ -19,10 +19,10 @@ return [
     */
 
     'size' => [
-        'thumbnail'     => [150, 150],
-        'image_sm'      => [280, 158], //image small
-        'image_md'      => [480, 270], //image medium
-        'image_lg'      => [1000, 563], //image large, for blog
-        //'full' => null, //Don't uncomment, full size will uploaded by default.
+        'thumbnail' => [150, 150],
+        'image_sm' => [280, 158], // image small
+        'image_md' => [480, 270], // image medium
+        'image_lg' => [1000, 563], // image large, for blog
+        // 'full' => null, //Don't uncomment, full size will uploaded by default.
     ],
 ];

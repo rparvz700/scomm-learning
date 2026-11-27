@@ -1,1 +1,0 @@
-C:\xampp\php\php.exe C:\xampp\htdocs\lms\lms_reminder.php

@@ -8,12 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SComm Certificate</title>
     <style>
-        @import url('https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap');
-        @import url('https://fonts.cdnfonts.com/css/montserrat');
         * {	margin: 0;padding: 0;box-sizing: border-box; }
         body {
             -webkit-print-color-adjust: exact;
-            font-family: 'montserrat';
+            font-family: 'DejaVu Sans', sans-serif;
             color: #232835;
             font-size: 21px;
             font-weight: 500;
@@ -63,7 +61,7 @@
         }
 
         .signature {
-            margin-top: 80px;
+            margin-top: 40px;
         }
     </style>
 </head>
@@ -74,6 +72,10 @@
     <h2 class="name">{{ $name }}</h2>
     <p>IS HEREBY AWARDED THIS CERTIFICATE FOR THE SUCCESSFUL COMPLETION OF</p>
     <h3 class="course">{{ $course_title }} ON {{ $date_compl }}</h3>
+
+    @isset($code)
+        <p class="grey-text" style="margin-top: 24px;">Certificate no. {{ $code }} &middot; Verify at {{ $verify_url }}</p>
+    @endisset
 
     <img class="signature" style="height: 100px;" src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/images/chro_sig2.png'))) }}" alt="">
 

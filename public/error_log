@@ -1,2 +1,0 @@
-[06-Sep-2021 11:22:24 Asia/Dhaka] PHP Fatal error:  Maximum execution time of 30 seconds exceeded in /home/eunivers/public_html/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php on line 1786
-[07-Jun-2022 10:56:27 UTC] PHP Fatal error:  Out of memory (allocated 6291456) (tried to allocate 65536 bytes) in /home/eunivers/public_html/vendor/symfony/finder/Iterator/MultiplePcreFilterIterator.php on line 29

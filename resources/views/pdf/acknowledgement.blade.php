@@ -5,12 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SComm Acknowledgement</title>
     <style>
-        @import url('https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap');
-        @import url('https://fonts.cdnfonts.com/css/montserrat');
         * {	margin: 0;padding: 0;box-sizing: border-box; }
         body {
             -webkit-print-color-adjust: exact;
-            font-family: 'montserrat';
+            font-family: 'DejaVu Sans', sans-serif;
             color: #232835;
             font-size: 21px;
             font-weight: 500;
@@ -73,7 +71,7 @@
 </head>
 <body>
 <main>
-    <img class="acknowledgement-logo" src="{{ asset('assets/images/ack_scl_logo.png') }}" alt="">
+    <img class="acknowledgement-logo" src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/images/ack_scl_logo.png'))) }}" alt="">
     <h2 class="name">Code of Conduct Acknowledgement</h2>
     <p>I, {{ $name }}, an employee of Summit Communications Limited, hereby acknowledge that I have completed the e-learning training on the
         Code of Conduct organized by Summit Communications Human Resources team. It serves as a framework to ensure ethical conduct, maintain a respectful

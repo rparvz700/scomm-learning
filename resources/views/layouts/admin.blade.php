@@ -7,8 +7,6 @@
 
     <link rel="shortcut icon" href="{{theme_url('favicon.png')}}"/>
 
-    <!-- Teachify Version -->
-    <meta name="generator" content="Teachify LMS v.{{config('app.version')}}" />
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -45,7 +43,7 @@
             @if($logoUrl)
                 <img src="{{media_file_uri(get_option('site_logo'))}}" alt="{{get_option('site_title')}}" />
             @else
-                <img src="{{asset('assets/images/teachify-lms-logo.svg')}}" alt="{{get_option('site_title')}}" />
+                <span class="site-title-text">{{ get_option('site_title', config('app.name')) }}</span>
             @endif
         </a>
     </div>
@@ -61,11 +59,6 @@
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="{{route('home')}}" target="_blank" data-toggle="tooltip" data-original-title="{{__a('site_home')}}"><i class="la la-home"></i></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{{route('payments')}}" data-toggle="tooltip" data-original-title="{{__a('payments')}}">
-                    <i class="la la-file-invoice-dollar"></i>
-                </a>
             </li>
         </ul>
 
@@ -113,9 +106,7 @@
                 @endif
 
                 <div id="admin-page-body">
-                    @php
-                        do_action( 'admin_notices' );
-                    @endphp
+                    
 
                     @include('inc.flash_msg')
                     @yield('content')
@@ -138,7 +129,7 @@
 
 <!-- all js here -->
 <!-- jquery latest version -->
-<script src="{{asset('assets/js/vendor/jquery-1.12.0.min.js')}}"></script>
+<script src="{{asset('assets/js/vendor/jquery-3.7.1.min.js')}}"></script>
 <script src="{{asset('assets/js/jquery-ui.min.js')}}"></script>
 <!-- bootstrap js -->
 <script src="{{asset('assets/js/bootstrap.bundle.min.js')}}"></script>

@@ -99,30 +99,6 @@
                     </div>
                 </div>
 
-                <div class="form-group row {{ $errors->has('currency_sign')? 'has-error':'' }}">
-                    <label for="currency_sign" class="col-sm-4 control-label">@lang('admin.currency_sign')</label>
-                    <div class="col-sm-8">
-
-                        <?php $current_currency = get_option('currency_sign'); ?>
-                        <select name="currency_sign" class="form-control select2">
-                            @foreach(get_currencies() as $code => $name)
-                                <option value="{{ $code }}"  {{ $current_currency == $code? 'selected':'' }}> {{ $code }} </option>
-                            @endforeach
-                        </select>
-
-                    </div>
-                </div>
-
-                <div class="form-group row {{ $errors->has('currency_position')? 'has-error':'' }}">
-                    <label for="currency_position" class="col-sm-4 control-label">@lang('admin.currency_position')</label>
-                    <div class="col-sm-8">
-                        <?php $currency_position = get_option('currency_position'); ?>
-                        <select name="currency_position" class="form-control select2">
-                            <option value="left" @if($currency_position == 'left') selected="selected" @endif >@lang('admin.left')</option>
-                            <option value="right" @if($currency_position == 'right') selected="selected" @endif >@lang('admin.right')</option>
-                        </select>
-                    </div>
-                </div>
 
                 <div class="form-group row {{ $errors->has('logo_settings')? 'has-error':'' }}">
                     <label for="email_address" class="col-sm-4 control-label">@lang('admin.logo_settings')</label>

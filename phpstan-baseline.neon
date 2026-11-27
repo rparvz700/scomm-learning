@@ -1,0 +1,283 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$emp_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CertificateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/CertificateController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CertificateController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Content\:\:\$has_submission\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/CourseController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/CourseController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CourseController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CourseController.php
+
+		-
+			message: '#^Parameter \#1 \$media of method App\\Http\\Controllers\\CourseController\:\:download\(\) expects App\\Models\\Media, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/CourseController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:sync_everything\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Instructor/CourseController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:enroll_sync\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Instructor/EnrollmentController.php
+
+		-
+			message: '#^Parameter \#1 \$user of class App\\Mail\\EnrollmentDecision constructor expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Instructor/EnrollmentController.php
+
+		-
+			message: '#^Parameter \#2 \$course of class App\\Mail\\EnrollmentDecision constructor expects App\\Models\\Course, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Instructor/EnrollmentController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/MediaStreamController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Question\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/QuizController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:option\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/QuizController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Question\>\|Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/QuizController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Mail/CourseReminder.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:option\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Models/Attempt.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Query\\Builder\:\:whereId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Category.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$drip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Content.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sort_order\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Content.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:sync_everything\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Content.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Content.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: app/Models/Content.php
+
+		-
+			message: '#^Left side of && is always false\.$#'
+			identifier: booleanAnd.leftAlwaysFalse
+			count: 1
+			path: app/Models/Content.php
+
+		-
+			message: '#^Parameter \#1 \$key of method App\\Models\\Content\:\:video_info\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Models/Content.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Course.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:deleteWithDependencies\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Course.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 2
+			path: app/Models/Course.php
+
+		-
+			message: '#^Left side of && is always false\.$#'
+			identifier: booleanAnd.leftAlwaysFalse
+			count: 1
+			path: app/Models/Course.php
+
+		-
+			message: '#^Invalid array key type float\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: app/Models/Media.php
+
+		-
+			message: '#^Method App\\Models\\Media\:\:formatBytes\(\) should return int but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Media.php
+
+		-
+			message: '#^Method App\\Models\\Media\:\:formatBytes\(\) should return int but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Media.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuestionBank\:\:\$course_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/QuestionBank.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuestionBank\:\:\$options\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/QuestionBank.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$five_star_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$four_star_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$one_star_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rating_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rating_value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$three_star_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$two_star_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:reviews\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Review.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: app/Models/Section.php
+
+		-
+			message: '#^Relation ''is_completed'' is not found in App\\Models\\Content model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Section.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:isInstructorInCourse\(\) should return App\\Models\\Course\|null but returns \(Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\)\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 4
+			path: database/seeders/AdminUserSeeder.php

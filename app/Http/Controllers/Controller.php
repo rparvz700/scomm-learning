@@ -3,21 +3,22 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
-use Illuminate\Routing\Controller as BaseController;
-use Illuminate\Support\Facades\Auth;
 
-class Controller extends BaseController
+abstract class Controller
 {
-    use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
+    use AuthorizesRequests, ValidatesRequests;
 
-    public function __construct(){
-        view()->composer('*', function ($view) {
-            $auth_user = Auth::user();
-            $view->with(['auth_user' => $auth_user]);
-        });
+    /**
+     * Error markup used by the ajax curriculum builder forms (they render it as-is).
+     */
+    protected function ajaxErrorHtml(array $errors): string
+    {
+        $html = "<div class='alert alert-danger mb-3'>";
+        foreach ($errors as $messages) {
+            $html .= "<p class='m-0'>".e($messages[0]).'</p>';
+        }
 
+        return $html.'</div>';
     }
-
 }

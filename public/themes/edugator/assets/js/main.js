@@ -858,18 +858,6 @@ $(function() {
     });
     /** END Custom Toggle Menu **/
 
-    $(document).on('click', '.remove-cart-btn', function(e) {
-        e.preventDefault();
-
-        var $btn = $(this);
-        var cart_id = $btn.attr('data-cart-id');
-        $btn.closest('.mini-cart-course-item').remove();
-        $.post(pageData.routes.remove_cart, {cart_id : cart_id, _token : pageData.csrf_token}, function(response){
-            if (response.success){
-                $('.dropdown.mini-cart-item').html(response.cart_html);
-            }
-        });
-    });
 
     $(document).on('click', 'a.nav-icon-list', function(e) {
         e.preventDefault();
@@ -975,45 +963,6 @@ $(function() {
     //END Collapse Section
 
 
-    /**
-     * Add To Cart
-     */
-
-    //add-to-cart-btn
-
-    $(document).on('click', '.add-to-cart-btn', function (e) {
-        var $btn = $(this);
-        var course_id = $btn.attr('data-course-id');
-
-        if ( ! pageData.is_logged_in){
-            //$('#loginFormModal').modal('show');
-            //return;
-        }
-
-        $.ajax({
-            url : pageData.routes.add_to_cart,
-            type : 'POST',
-            data : {course_id : course_id, _token : pageData.csrf_token},
-            beforeSend: function () {
-                $btn.addClass('loader').attr('disabled', 'disabled');
-            },
-            success: function (response) {
-                if (response.success){
-                    $('.dropdown.mini-cart-item').html(response.cart_html);
-                    $btn.html("<i class='la la-check-circle'></i> In Cart");
-                }else{
-                    $btn.removeClass('loader').removeAttr('disabled');
-                }
-            },
-            error : function(jqXHR, textStatus, errorThrown){
-                $btn.removeClass('loader').removeAttr('disabled');
-            },
-            complete: function () {
-                $btn.removeClass('loader');
-            }
-        });
-
-    });
 
     if ($('#loginFormModalShouldOpen').length){
         $('#loginFormModalShouldOpen').modal('show');

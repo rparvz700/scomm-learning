@@ -1,0 +1,24 @@
+# public/uploads only serves images (thumbnails, logos, avatars). Videos and documents are private data and are
+# streamed by the application after an access check; scripts never run here.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht
+Options -ExecCGI -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Only images/ and the two placeholder pictures may be fetched directly.
+    RewriteRule ^(?!images/|placeholder-image\.png$|video\.png$) - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

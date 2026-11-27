@@ -2,7 +2,7 @@
 
 @section('content')
 
-    <form method="get">
+    <form action="" method="post">@csrf
 
 
         <div class="row">

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learning.summit.local/schemas/summit-course.v1.json",
+  "title": "Summit course export, schema v1",
+  "type": "object",
+  "required": ["format", "schema_version", "course", "sections"],
+  "properties": {
+    "format": { "const": "summit-course" },
+    "schema_version": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "exported_at": { "type": "string" },
+    "exported_from": { "type": "object" },
+    "course": {
+      "type": "object",
+      "required": ["uid", "title"],
+      "properties": {
+        "uid": { "type": "string", "minLength": 8 },
+        "slug": { "type": "string" },
+        "title": { "$ref": "#/$defs/text" },
+        "subtitle": { "$ref": "#/$defs/text" },
+        "description_html": { "$ref": "#/$defs/text" },
+        "level": { "type": ["integer", "null"] },
+        "category": { "type": ["object", "null"], "properties": { "slug": { "type": "string" }, "name": { "type": "string" } } },
+        "topic": { "type": ["object", "null"], "properties": { "slug": { "type": "string" }, "name": { "type": "string" } } },
+        "learning_objectives": { "type": "array", "items": { "type": "string" } },
+        "requirements": { "type": "array", "items": { "type": "string" } },
+        "instructors": { "type": "array", "items": { "type": "object", "required": ["email"], "properties": { "email": { "type": "string" } } } },
+        "visibility": { "type": "object", "properties": { "companies": { "type": "array", "items": { "type": "string" } } } },
+        "enrolment": { "type": "object" },
+        "estimated_minutes": { "type": ["integer", "null"] }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["uid", "title", "items"],
+        "properties": {
+          "uid": { "type": "string" },
+          "title": { "$ref": "#/$defs/text" },
+          "drip": { "type": ["object", "null"] },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["uid", "type", "title"],
+              "properties": {
+                "uid": { "type": "string" },
+                "type": { "enum": ["lecture", "assignment", "quiz"] },
+                "title": { "$ref": "#/$defs/text" },
+                "text_html": { "$ref": "#/$defs/text" },
+                "preview": { "type": "boolean" },
+                "video": { "type": ["object", "null"] },
+                "settings": { "type": ["object", "null"] },
+                "resources": { "type": "array", "items": { "type": "object", "required": ["asset"], "properties": { "asset": { "type": "string" } } } },
+                "question_banks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["uid", "questions"],
+                    "properties": {
+                      "uid": { "type": "string" },
+                      "title": { "type": ["string", "null"] },
+                      "questions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["uid", "type", "text", "options"],
+                          "properties": {
+                            "uid": { "type": "string" },
+                            "type": { "type": "string" },
+                            "text": { "$ref": "#/$defs/text" },
+                            "points": { "type": ["number", "null"] },
+                            "options": {
+                              "type": "array",
+                              "items": { "type": "object", "required": ["text", "correct"], "properties": { "text": { "$ref": "#/$defs/text" }, "correct": { "type": "boolean" } } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": { "type": "object", "required": ["key", "filename"], "properties": { "key": { "type": "string" }, "filename": { "type": "string" }, "mime": { "type": ["string", "null"] }, "bytes": { "type": ["integer", "null"] } } }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "Translatable text: an object keyed by language code; null means not translated yet.",
+      "type": ["object", "null"],
+      "additionalProperties": { "type": ["string", "null"] }
+    }
+  }
+}

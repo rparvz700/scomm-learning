@@ -24,7 +24,7 @@
 
                 <div class="form-group row {{ $errors->has('post_content')? 'has-error':'' }}">
                     <div class="col-sm-12">
-                        <textarea name="post_content" id="post_content" class="form-control">{!!  old('post_content')? old('post_content'): $post->post_content !!}</textarea>
+                        <textarea name="post_content" id="post_content" class="form-control">{{ old('post_content', $post->post_content) }}</textarea>
                         {!! $errors->has('post_content')? '<p class="help-block">'.$errors->first('post_content').'</p>':'' !!}
                     </div>
                 </div>

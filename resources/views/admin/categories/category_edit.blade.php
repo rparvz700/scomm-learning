@@ -33,7 +33,7 @@
                                     <option value="{{$parent->id}}" {{selected($category->category_id, $parent->id)}} > {{$parent->category_name }} </option>
 
                                     @foreach($parent->sub_categories as $subCategory)
-                                        <option value="{{$subCategory->id}}" {{selected($category->category_id, $subCategory->id)}} > &nbsp;&nbsp;&nbsp; &raquo; {!! $subCategory->category_name !!} </option>
+                                        <option value="{{$subCategory->id}}" {{selected($category->category_id, $subCategory->id)}} > &nbsp;&nbsp;&nbsp; &raquo; {{ $subCategory->category_name }} </option>
                                     @endforeach
 
                                 @endforeach

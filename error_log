@@ -1,6 +1,0 @@
-[06-Mar-2021 20:20:41 UTC] PHP Warning:  require(/home/eunivers/public_html/live/../vendor/autoload.php): failed to open stream: No such file or directory in /home/eunivers/public_html/live/index.php on line 47
-[06-Mar-2021 20:20:41 UTC] PHP Warning:  require(/home/eunivers/public_html/live/../vendor/autoload.php): failed to open stream: No such file or directory in /home/eunivers/public_html/live/index.php on line 47
-[06-Mar-2021 20:20:41 UTC] PHP Fatal error:  require(): Failed opening required '/home/eunivers/public_html/live/../vendor/autoload.php' (include_path='.:/opt/alt/php73/usr/share/pear') in /home/eunivers/public_html/live/index.php on line 47
-[06-Mar-2021 20:22:09 UTC] PHP Warning:  require(/home/eunivers/public_html/live/../vendor/autoload.php): failed to open stream: No such file or directory in /home/eunivers/public_html/live/index.php on line 47
-[06-Mar-2021 20:22:09 UTC] PHP Warning:  require(/home/eunivers/public_html/live/../vendor/autoload.php): failed to open stream: No such file or directory in /home/eunivers/public_html/live/index.php on line 47
-[06-Mar-2021 20:22:09 UTC] PHP Fatal error:  require(): Failed opening required '/home/eunivers/public_html/live/../vendor/autoload.php' (include_path='.:/opt/alt/php73/usr/share/pear') in /home/eunivers/public_html/live/index.php on line 47

@@ -2,188 +2,92 @@
 
 namespace App\Http\Controllers;
 
-use App\Media;
+use App\Models\Media;
+use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Intervention\Image\Facades\Image;
 
+/** File manager / media library. Users only see and delete their own uploads; admins see everything. */
 class MediaController extends Controller
 {
+    public function loadFileManager(Request $request)
+    {
+        abort_unless($request->ajax(), 404);
 
-    public function loadFileManager(Request $request){
-        if ( ! $request->ajax()){
-            abort(404);
+        $medias = Auth::user()->medias()
+            ->when($request->filter_name, fn ($q, $name) => $q->where('name', 'like', '%'.addcslashes($name, '%_\\').'%'))
+            ->orderByDesc('id')
+            ->paginate(30);
+
+        return view('inc.filemanager_content', ['medias' => $medias]);
+    }
+
+    public function store(Request $request, MediaService $media): array
+    {
+        $request->validate([
+            'files' => ['required', 'array', 'max:20'],
+            'files.*' => ['file', 'max:'.$media->maxSizeKb()],
+        ]);
+
+        try {
+            foreach ($request->file('files') as $file) {
+                if ($error = $media->rejectionReason($file)) {
+                    return ['success' => false, 'msg' => $error];
+                }
+                $media->store($file, Auth::user());
+            }
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['success' => false, 'msg' => __a('media_upload_failed')];
         }
+
+        return ['success' => true, 'msg' => __a('media_uploaded')];
+    }
+
+    public function delete(Request $request, MediaService $media): array
+    {
+        $ids = array_filter(explode(',', (string) $request->media_ids));
         $user = Auth::user();
-        $media_query = $user->medias();
 
-        if ( ! empty($request->filter_name)){
-            $media_query = $media_query->where("name", 'like', "%{$request->filter_name}%");
+        $items = Media::whereIn('id', $ids)
+            ->when(! $user->isAdmin(), fn ($q) => $q->where('user_id', $user->id))
+            ->get();
+
+        foreach ($items as $item) {
+            $media->delete($item);
         }
 
-        $media_query = $media_query->orderBy('id', 'desc')->paginate(30);
-        $data['medias'] = $media_query;
-
-        return view('inc.filemanager_content', $data);
+        return ['success' => true, 'msg' => __a('media_deleted')];
     }
 
-    /**
-     * @param Request $request
-     * @return array
-     */
+    public function mediaManager(Request $request)
+    {
+        $user = Auth::user();
 
-    public function store(Request $request){
-        if(config('app.is_demo')) return ['success' => false, 'msg' => __a('demo_restriction')];
+        $medias = ($user->can('content.manage') ? Media::query() : $user->medias())
+            ->when($request->q, fn ($q, $term) => $q->where('name', 'like', '%'.addcslashes($term, '%_\\').'%'))
+            ->orderByDesc('id')
+            ->paginate(30);
 
-        $user_id = Auth::user()->id;
-        $allowed_file_types = (array) get_option('allowed_file_types_arr');
-
-        if ($request->hasFile('files')){
-            // dd("got file");
-            $files = $request->file('files');
-
-            try {
-                foreach ($files as $file) {
-                    $getFilename = $file->getClientOriginalName();
-                    $clientExt = $file->getClientOriginalExtension();
-
-                    if ( ! in_array($clientExt, $allowed_file_types)){
-                        return ['success' => false, 'msg' => $clientExt.' - '.__('admin.file_types_not_allowed') ];
-                    }
-
-                    $ext = '.'.$file->getClientOriginalExtension();
-                    $baseSlug = str_replace($ext, '', $getFilename);
-
-                    $getMimeType = $file->getClientMimeType();
-                    $getSize = $file->getSize();
-
-                    $slug = strtolower($baseSlug);
-                    $slug = unique_slug($slug, 'Media');
-                    $slug_ext = $slug.$ext;
-
-                    if (substr($getMimeType, 0, 5) == 'image') {
-                        //It's imgae file
-                        $image = $file;
-                        $image_sizes = config('media.size');
-                        $upload_dir = 'uploads/images/';
-
-                        foreach ($image_sizes as $ikey => $ivalue){
-                            $img_thumb_name = $upload_dir.$ikey.'/'.$slug_ext;
-
-                            $resized = Image::make($image)->fit($ivalue[0], $ivalue[1], function ($constraint) {
-                                $constraint->upsize();
-                            })->stream();
-                            //upload thumb image
-                            current_disk()->put($img_thumb_name, $resized->__toString(), 'public');
-                        }
-                        current_disk()->putFileAs('uploads/images/', $file, $slug_ext, 'public');
-                    }else{
-                        current_disk()->putFileAs('uploads/', $file, $slug_ext, 'public');
-                    }
-
-                    $uploaded_data = [
-                        'user_id'   => $user_id,
-                        'name'   => $getFilename,
-                        'slug'   => $slug,
-                        'slug_ext'   => $slug_ext,
-                        'file_size'   => $getSize,
-                        'mime_type'   => $getMimeType,
-                    ];
-
-                    if (substr($getMimeType, 0, 5) == 'video') {
-                        $metaData = read_video_metadata($file->getPathname());
-                        $uploaded_data['metadata'] = json_encode($metaData['metadata']);
-                    }
-
-                    $is_uploaded = Media::create($uploaded_data);
-                }
-
-            }catch (\Exception $e){
-                $errorMsg = $e->getMessage();
-                return ['success' => false, 'msg' => $errorMsg];
-            }
-
-            return ['success' => true, 'msg' => __a('media_uploaded')];
-        }
+        return admin_view('media_manager', ['title' => __a('media_manager'), 'medias' => $medias]);
     }
 
-
-    public function delete(Request $request){
-        if(config('app.is_demo')) return ['success' => false, 'msg' => __a('demo_restriction')];
-
-        $media_ids = $request->media_ids;
-        if ( ! empty($media_ids)){
-            $media_ids = array_filter(explode(',', $media_ids));
-            if ( is_array($media_ids)){
-                try{
-                    foreach ($media_ids as $media_id){
-                        $media = Media::find($media_id);
-                        if ($media){
-                            $media_name = $media->slug_ext;
-
-                            //Deleting from database
-                            $media->delete();
-
-                            //Deleting from storage
-                            $storage = current_disk();
-                            if (substr($media->mime_type, 0, 5) == 'image') {
-                                $image_sizes = config('media.size');
-
-                                //Get all image size and delete form them
-                                foreach ($image_sizes as $ikey => $ivalue){
-                                    $media_path = "uploads/images/{$ikey}/{$media_name}";
-
-                                    if ($storage->has($media_path)){
-                                        $storage->delete($media_path);
-                                    }
-                                }
-
-                                //Delete original file
-                                $media_path = "uploads/images/{$media_name}";
-                                if ($storage->has($media_path)){
-                                    $storage->delete($media_path);
-                                }
-                            }
-
-                            //deleting any other file
-                            $media_path = "uploads/{$media_name}";
-                            if ($storage->has($media_path)){
-                                $storage->delete($media_path);
-                            }
-                        }
-
-                    }
-                }catch (\Exception $e){
-                    return array('success' => false, 'msg' => $e->getMessage());
-                }
-            }
-        }
-        return array('success' => true, 'msg' => __a('media_deleted'));
-    }
-
-
-    public function mediaManager(Request $request){
-        $title = __a('media_manager');
+    public function mediaManagerUpdate(Request $request): array
+    {
+        $request->validate([
+            'media_id' => ['required', 'integer'],
+            'title' => ['nullable', 'string', 'max:191'],
+            'alt_text' => ['nullable', 'string', 'max:191'],
+        ]);
 
         $user = Auth::user();
-        if ( $user->isAdmin()){
-            $media_query = Media::query();
-        }else{
-            $media_query = $user->medias();
-        }
-        if ( ! empty($request->q)){
-            $media_query = $media_query->where("name", 'like', "%{$request->q}%");
-        }
-        $medias = $media_query->orderBy('id', 'desc')->paginate(30);
-        return view('admin.media_manager', compact('title', 'medias'));
-    }
+        $item = Media::whereKey($request->media_id)
+            ->when(! $user->can('content.manage'), fn ($q) => $q->where('user_id', $user->id))
+            ->firstOrFail();
 
-    public function mediaManagerUpdate(Request $request){
-        if ($request->media_id){
-            Media::whereId($request->media_id)->update(['title' => $request->title, 'alt_text' => $request->alt_text]);
-        }
+        $item->update(['title' => $request->title, 'alt_text' => $request->alt_text]);
+
         return ['success' => true];
     }
-
-
 }

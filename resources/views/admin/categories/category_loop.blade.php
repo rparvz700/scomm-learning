@@ -25,7 +25,7 @@
                 </span>
             @endfor
 
-            <span>{!! $category->category_name !!}</span>
+            <span>{{ $category->category_name }}</span>
         </p>
     </td>
     <td>

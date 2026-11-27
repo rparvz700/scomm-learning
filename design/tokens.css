@@ -1,0 +1,149 @@
+/*
+ * Summit Learning Portal - design tokens (phase 0, v0.2: light + dark)
+ *
+ * Single source of truth for colour, type, spacing, radius and elevation. The Tailwind theme and the
+ * Blade components in the redesign read these variables; views never contain raw hex values.
+ *
+ * Theme: <html data-theme="light|dark">. Without the attribute the OS preference (prefers-color-scheme) applies;
+ * the user's choice from the header toggle is stored in localStorage and in their profile.
+ *
+ * Contrast (WCAG 2.1 AA, measured - see docs/design/COMPONENTS.md):
+ *   light: white on navy-700 10.2 - blue-700 on white 5.6 - muted on white 5.1
+ *   dark : ink on surface 14.0 - link blue-300 on surface 10.2 - navy-950 on blue-500 6.1
+ * Rules that follow from the numbers:
+ *   - blue text on a light surface uses --blue-700, never --blue-500/600 (decoration only)
+ *   - text on a --blue-500 fill is navy, never white
+ *   - status text uses the *-text tokens, never the base status colour
+ *   - components use the semantic tokens below (--surface, --ink, --sem-*), never the raw palette
+ */
+:root {
+  /* ---- Brand palette (theme independent) ---- */
+  --navy-950: #141a4a;
+  --navy-900: #1b2360;
+  --navy-800: #232e7a;
+  --navy-700: #2b388f;   /* primary brand navy */
+  --navy-600: #3d4ba8;
+  --navy-300: #aab1dc;
+  --navy-100: #e6e8f4;
+  --navy-50:  #f3f4fa;
+
+  --blue-700: #0b6f9e;
+  --blue-600: #0f8fc7;
+  --blue-500: #26a9e0;   /* primary brand blue */
+  --blue-300: #8fd4f2;
+  --blue-100: #e3f4fc;
+
+  --highlight: #ffc400;
+  --on-highlight: #412402;
+
+  /* ---- Semantic tokens: LIGHT (default) ---- */
+  --ink:     #1c1d1f;
+  --ink-2:   #3e4143;
+  --muted:   #6a6f73;
+  --line:    #d1d7dc;
+  --line-2:  #e8ebed;
+  --surface: #ffffff;
+  --page:    #f7f9fa;
+  --surface-2: #f7f9fa;       /* table headers, accordion headers */
+
+  --sem-primary: var(--navy-700);
+  --sem-primary-hover: var(--navy-800);
+  --sem-on-primary: #ffffff;
+  --sem-accent: var(--blue-500);
+  --sem-on-accent: var(--navy-900);
+  --sem-link: var(--blue-700);
+  --sem-focus: var(--blue-500);
+  --sem-header: var(--navy-900);
+  --sem-progress: var(--blue-500);
+  --sem-progress-track: var(--blue-100);
+  --sem-selected: var(--blue-100);
+  --sem-outline: var(--navy-700);
+  --sem-outline-hover: var(--navy-50);
+  --sem-heading-accent: var(--navy-700);
+
+  --info-bg: var(--blue-100);     --info-text: var(--navy-800);
+  --success: #1e8e5a;  --success-text: #167a4a;  --success-bg: #e6f5ed;
+  --warning: #d98a1a;  --warning-text: #9a5a0a;  --warning-bg: #fdf1e0;
+  --danger:  #c0392b;  --danger-text:  #a82f23;  --danger-bg:  #fbeae8;
+  --neutral-bg: var(--line-2);    --neutral-text: var(--ink-2);
+
+  --shadow-hover: 0 4px 14px rgba(27, 35, 96, 0.16);
+  --shadow-popover: 0 8px 24px rgba(27, 35, 96, 0.2);
+  --focus-ring: 0 0 0 3px rgba(38, 169, 224, 0.55);
+  color-scheme: light;
+
+  /* ---- Type ---- */
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-bangla: "Noto Sans Bengali", "Nirmala UI", "Vrinda", "Segoe UI", sans-serif;
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.875rem;   /* 14 */
+  --text-md: 1rem;       /* 16 */
+  --text-lg: 1.25rem;    /* 20 */
+  --text-xl: 1.5rem;     /* 24 */
+  --text-2xl: 2rem;      /* 32 */
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --leading-tight: 1.25;
+  --leading-body: 1.55;
+
+  /* ---- Spacing, radius, layout ---- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  --container: 1280px;
+  --header-h: 64px;
+}
+
+/* ---- DARK ---- */
+:root[data-theme="dark"] {
+  --ink:     #e9ebf3;
+  --ink-2:   #c5cadb;
+  --muted:   #98a0b8;
+  --line:    #333a5e;
+  --line-2:  #272d4d;
+  --surface: #171c3a;
+  --page:    #0e1230;
+  --surface-2: #1d2346;
+
+  --sem-primary: var(--blue-500);
+  --sem-primary-hover: var(--blue-300);
+  --sem-on-primary: var(--navy-950);
+  --sem-link: var(--blue-300);
+  --sem-header: var(--navy-950);
+  --sem-progress-track: #2a3157;
+  --sem-selected: #20305a;
+  --sem-outline: var(--blue-300);
+  --sem-outline-hover: #20305a;
+  --sem-heading-accent: var(--blue-300);
+
+  --info-bg: rgba(38, 169, 224, 0.18);  --info-text: var(--blue-300);
+  --success: #3fbf86;  --success-text: #6fdba5;  --success-bg: #12372a;
+  --warning: #e3a13a;  --warning-text: #f2b95c;  --warning-bg: #3d2c0f;
+  --danger:  #e5675a;  --danger-text:  #ff9a8e;  --danger-bg:  #40201d;
+
+  --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* Follow the OS when the user has not chosen */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e9ebf3; --ink-2: #c5cadb; --muted: #98a0b8; --line: #333a5e; --line-2: #272d4d;
+    --surface: #171c3a; --page: #0e1230; --surface-2: #1d2346;
+    --sem-primary: var(--blue-500); --sem-primary-hover: var(--blue-300); --sem-on-primary: var(--navy-950);
+    --sem-link: var(--blue-300); --sem-header: var(--navy-950); --sem-progress-track: #2a3157;
+    --sem-selected: #20305a; --sem-outline: var(--blue-300); --sem-outline-hover: #20305a; --sem-heading-accent: var(--blue-300);
+    --info-bg: rgba(38, 169, 224, 0.18); --info-text: var(--blue-300);
+    --success: #3fbf86; --success-text: #6fdba5; --success-bg: #12372a;
+    --warning: #e3a13a; --warning-text: #f2b95c; --warning-bg: #3d2c0f;
+    --danger: #e5675a; --danger-text: #ff9a8e; --danger-bg: #40201d;
+    --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.5); --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+
+/* Bangla: own font stack and a little more line height (applied by lang="bn") */
+html:lang(bn) body { font-family: var(--font-bangla); line-height: 1.7; } /* icon fonts keep their own family */

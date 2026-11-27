@@ -7,9 +7,7 @@
                 <a href="{{route('admin')}}"><i class="la la-dashboard fa-fw"></i> @lang('admin.admin_home')</a>
             </li>
 
-            @php
-                do_action('admin_menu_item_before');
-            @endphp
+            
 
             <li>
                 <a href="#"><i class="la la-newspaper-o fa-fw"></i> @lang('admin.cms')<span class="la arrow"></span></a>
@@ -33,35 +31,20 @@
             <li>
                 <a href="#"><i class="la la-tools fa-fw"></i> @lang('admin.settings')<span class="la arrow"></span></a>
                 <ul class="nav nav-second-level" style="display: none;">
-                    @php
-                        do_action('admin_menu_settings_item_before');
-                    @endphp
+                    
                     <li> <a href="{{ route('general_settings') }}">@lang('admin.general_settings')</a> </li>
                     <li> <a href="{{ route('lms_settings') }}">@lang('admin.lms_settings')</a> </li>
-                    <li> <a href="{{ route('payment_settings') }}">@lang('admin.payment_settings')</a> </li>
-                    <li> <a href="{{ route('payment_gateways') }}">@lang('admin.payment_gateways')</a> </li>
-                    <li> <a href="{{ route('withdraw_settings') }}">@lang('admin.withdraw')</a> </li>
-                    <li> <a href="{{ route('theme_settings') }}">@lang('admin.theme_settings')</a> </li>
-                    {{--<li> <a href="{{ route('invoice_settings') }}">@lang('admin.invoice_settings')</a> </li>--}}
-                    <li> <a href="{{ route('social_settings') }}"> {{__a('social_login_settings')}} </a> </li>
-                    <li> <a href="{{ route('storage_settings') }}"> {{__a('storage')}} </a> </li>
-                    @php
-                        do_action('admin_menu_settings_item_after');
-                    @endphp
+                    
                 </ul>
                 <!-- /.nav-second-level -->
             </li>
 
-            <li> <a href="{{route('payments')}}"><i class="la la-file-invoice-dollar"></i> {{__a('payments')}}</a>  </li>
-            <li> <a href="{{route('withdraws')}}"><i class="la la-wallet"></i> {{__a('withdraws')}}</a>  </li>
-
             <li> <a href="{{ route('users') }}"><i class="la la-users"></i> {{__a('users')}}</a>  </li>
+            <li> <a href="{{ route('add_user') }}"><i class="la la-user-plus"></i> {{__a('add_user')}}</a>  </li>
 
             <li> <a href="{{route('change_password')}}"><i class="la la-lock"></i> @lang('admin.change_password')</a>  </li>
 
-            @php
-            do_action('admin_menu_item_after');
-            @endphp
+            
 
             <li>
                 <a href="{{ route('logout') }}"

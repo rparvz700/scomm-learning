@@ -2,687 +2,246 @@
 
 namespace App\Http\Controllers;
 
-use App\Answer;
-use App\Attempt;
-use App\Content;
-use App\Course;
-use App\Question;
-use App\QuestionBank;
-use App\QuestionOption;
-use App\Quiz;
+use App\Models\Answer;
+use App\Models\Attempt;
+use App\Models\Content;
+use App\Models\Course;
+use App\Models\Question;
+use App\Models\QuestionBank;
+use App\Models\QuestionOption;
+use App\Models\Quiz;
+use App\Support\TableSearch;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Gate;
 
+/**
+ * Student side of quizzes: start, answer question by question, see results.
+ * Authoring and reviewing quizzes is in App\Http\Controllers\Instructor\QuizController.
+ */
 class QuizController extends Controller
 {
+    public function quizView(string $slug, int $quiz_id)
+    {
+        $course = Course::whereSlug($slug)->firstOrFail();
+        $this->authorize('view', $course);
 
-    public function quizView($slug, $quiz_id){
-        $quiz = Content::find($quiz_id);
-        //dd($quiz);
-        $course = $quiz->course;
+        $quiz = Content::where('course_id', $course->id)->where('item_type', 'quiz')->findOrFail($quiz_id);
         $title = $quiz->title;
-
-        $isEnrolled = false;
-        if (Auth::check()){
-            $user = Auth::user();
-            $isEnrolled = $user->isEnrolled($course->id);
-        }
+        $isEnrolled = Auth::user()->isEnrolled($course->id) ?: false;
+        $course = $quiz->course;
 
         return view(theme('quiz'), compact('course', 'title', 'isEnrolled', 'quiz'));
     }
 
+    public function start(Request $request): array
+    {
+        $request->validate(['quiz_id' => ['required', 'integer']]);
 
-    public function quizTimer($attempt_id){
-        // Retrieve the remaining_time value from the database
-        $attempt = Attempt::findOrFail($attempt_id)->first();
-        //return $attempt;
-        $remainingTimeValue = $attempt->time_remaining; // Replace this with your actual database retrieval code
-        //return $remainingTimeValue;
-
-        list($minutes, $seconds) = explode(':', $remainingTimeValue);
-
-        return $minutes;
-
-// Convert the minutes and seconds to seconds and subtract 4 seconds
-        $totalSeconds = ($minutes * 60) + $seconds - 4;
-
-// Calculate the new minutes and seconds
-        $newMinutes = floor($totalSeconds / 60);
-        $newSeconds = $totalSeconds % 60;
-
-// Format the updated time as "MM:SS"
-        $formattedTime = sprintf('%02d:%02d', $newMinutes, $newSeconds);
-
-        return $formattedTime;
-
-// Subtract 4 seconds
-        $remainingTime->subSeconds(4);
-
-// Format the updated time as "HH:MM"
-        $formattedTime = $remainingTime->format('H:i');
-
-// Convert the remaining_time value to a Carbon instance
-        $remainingTime = Carbon::parse($remainingTimeValue);
-
-// Subtract 4 seconds
-        $updatedTime = $remainingTime->subSeconds(4);
-
-        return $updatedTime;
-
-// Format the updated time as needed
-        $formattedTime = $updatedTime->format('H:i:s'); // 09:59:56
-        $attempt->time_remaining = $formattedTime;
-        $attempt->save();
-        return $attempt->time_remaining;
-
-        $quiz_id = 0;
-        $quiz = Content::find($quiz_id);
-        dd($quiz);
-        $course = $quiz->course;
-        $title = $quiz->title;
-
-        $isEnrolled = false;
-        if (Auth::check()){
-            $user = Auth::user();
-            $isEnrolled = $user->isEnrolled($course->id);
-        }
-
-        return view(theme('quiz_timer'), compact('course', 'title', 'isEnrolled', 'quiz'));
-    }
-
-
-    public function start(Request $request){
         $user = Auth::user();
+        $quiz = Quiz::where('item_type', 'quiz')->findOrFail($request->quiz_id);
+        $course = Course::findOrFail($quiz->course_id);
 
-        $quiz_id = $request->quiz_id;
-        $previous_attempt = $user->get_attempt($quiz_id);
-        //dd($previous_attempt);
+        abort_unless(Gate::allows('access', [$course, Content::find($quiz->id)]) && ($user->isEnrolled($course->id) || Gate::allows('manage', $course)), 403);
 
-        if ( ! $previous_attempt) {
-            $quiz = Quiz::find($quiz_id);
-            $passing_percent = (int) $quiz->option('passing_score');
+        $latest = $user->get_attempt($quiz->id);
+        $used = Attempt::where('user_id', $user->id)->where('quiz_id', $quiz->id)->count();
+        $allowed = max(1, (int) $quiz->option('max_attempts', 1));
 
+        // First attempt, or a retake once the previous one is finished and the instructor allows more.
+        if (! $latest || ($latest->status === 'finished' && $used < $allowed)) {
+            $timeLimit = (int) $quiz->option('time_limit');
 
-            $remaining_time = (int) $quiz->option('time_limit');
-            $last_question_submitted = Carbon::now()->toDateTimeString();
-
-            $data = [
+            Attempt::create([
                 'course_id' => $quiz->course_id,
-                'quiz_id' => $quiz_id,
+                'quiz_id' => $quiz->id,
                 'user_id' => $user->id,
                 'questions_limit' => $quiz->option('questions_limit'),
                 'status' => 'started',
                 'quiz_gradable' => $quiz->quiz_gradable,
-                'passing_percent' =>  $passing_percent,
-                'time_remaining' =>  $remaining_time.":00",
-                'last_question_submitted_at' =>  $last_question_submitted,
-            ];
-
-            Attempt::create($data);
+                'passing_percent' => (int) $quiz->option('passing_score'),
+                'time_remaining' => $timeLimit.':00',
+                'last_question_submitted_at' => Carbon::now(),
+            ]);
             session()->forget('current_question');
         }
-        return ['success' => 1, 'quiz_url' => route('quiz_attempt_url', $quiz_id)];
+
+        return ['success' => 1, 'quiz_url' => route('quiz_attempt_url', $quiz->id)];
     }
 
-    public function quizAttempting($quiz_id){
-        $quiz = Quiz::find($quiz_id);
-        if ( ! $quiz){
-            abort(404);
-        }
-
-
+    public function quizAttempting(int $quiz_id)
+    {
+        $quiz = Quiz::where('item_type', 'quiz')->findOrFail($quiz_id);
         $user = Auth::user();
+
         $attempt = $user->get_attempt($quiz_id);
-        if ( ! $attempt || $attempt->status !== 'started') {
-            abort(404);
-        }
+        abort_unless($attempt && $attempt->status === 'started', 404);
+        abort_unless($user->isEnrolled($quiz->course_id) || Gate::allows('manage', Course::findOrFail($quiz->course_id)), 403);
 
-        $isEnrolled = $user->isEnrolled($quiz->course_id);
-        if ( ! $isEnrolled){
-            abort(404);
-        }
-
-        // dd("Success");
-
-        /**
-         * Finished The attempt if answered equal to question limit
-         */
-        $answered = Answer::whereQuizId($quiz_id)->whereUserId($user->id)->get();
+        $answered = Answer::where('attempt_id', $attempt->id)->get();
         $question_count = $quiz->questions()->count();
-        $question_limits = $question_count > $attempt->questions_limit ? $attempt->questions_limit :  $question_count;
-        // dd($question_limits);
+        $question_limits = $attempt->questions_limit ? min($question_count, (int) $attempt->questions_limit) : $question_count;
 
-        if ($answered->count() >= $question_limits){
-            //Finished Quiz
-
-            $attemp_id = $attempt->id;
-
-            $reviewRequired = Answer::query()->where(function($q){
-                $q->where('q_type', 'text')->orWhere('q_type', 'textarea');
-            })->count();
-
-            /*$reviewRequired = Answer::query()->where(function($q, $quiz_id, $user_id){
-                $q->where('quiz_id', $quiz_id)->where('q_type', 'text')->orWhere('q_type', 'textarea');
-            })->count();*/
-
-
-            $q_score = $attempt->answers->sum('q_score');
+        // Out of time or every question answered: finish the attempt.
+        if ($answered->count() >= $question_limits || ($this->hasTimeLimit($attempt) && $this->remainingSeconds($attempt) <= 0)) {
             $attempt->total_answered = $attempt->answers->count();
-            $attempt->total_scores = $q_score;
-
-
-            if ($reviewRequired){
-                $attempt->status = 'in_review';
-            }else{
-                $attempt->status = 'finished';
-            }
-
+            $attempt->total_scores = $attempt->answers->sum('q_score');
             $attempt->status = 'finished';
-
-            $attempt->ended_at = Carbon::now()->toDateTimeString();
+            $attempt->ended_at = Carbon::now();
             $attempt->save_and_sync();
 
             return redirect($quiz->url);
         }
 
-        $q_number = $answered->count() +1;
+        $q_number = $answered->count() + 1;
         $title = $quiz->title;
+        $answeredIds = $answered->pluck('question_id')->all();
 
-        $answered_q_ids = $answered->pluck('question_id')->toArray();
+        $question = session('current_question') ? Question::where('quiz_id', $quiz_id)->find(session('current_question')) : null;
 
-        $current_q_id = session('current_question');
-        // dd($current_q_id);
+        if (! $question || in_array($question->id, $answeredIds)) {
+            $bankIds = QuestionBank::whereQuizId($quiz_id)->whereStatus(1)->pluck('id')->all();
+            $query = $quiz->questions()->whereNotIn('id', $answeredIds);
 
-        // get enabled question banks
-        $enabled_question_banks = QuestionBank::whereQuizId($quiz_id)->whereStatus(1)->get();
-
-        $enabled_question_bank_ids = $enabled_question_banks->pluck('id')->toArray();
-
-        // dd($enabled_question_bank_ids);
-
-
-        if ($current_q_id){
-            // dd("success");
-            $question = Question::find($current_q_id);
-
-        }else if(!empty($enabled_question_bank_ids)){
-            // dd("success2");
-            if($quiz->random_question){
-                // dd($quiz);
-
-                $question = $quiz->questions()->whereNotIn('id', $answered_q_ids)->whereIn('question_bank_id', $enabled_question_bank_ids)->get()->random();
-
-                // dd($question);
-            } else {
-
-            // dd("success4");
-                $question = $quiz->questions()->whereNotIn('id', $answered_q_ids)->whereIn('question_bank_id', $enabled_question_bank_ids)->first();
+            if ($bankIds) {
+                $query->whereIn('question_bank_id', $bankIds);
             }
-        } else{
-            $question = $quiz->questions()->whereNotIn('id', $answered_q_ids)->inRandomOrder()->first();
+
+            $question = $quiz->random_question || ! $bankIds ? $query->inRandomOrder()->first() : $query->first();
         }
 
+        abort_unless($question, 404);
         session(['current_question' => $question->id]);
 
-        return view(theme('quiz_attempt'), compact( 'title', 'quiz', 'attempt', 'question', 'answered', 'q_number'));
+        $limitSeconds = (int) $quiz->option('time_limit') * 60;
+        $secondsLeft = $limitSeconds > 0 ? $this->remainingSeconds($attempt) : null;   // the server's clock, not the browser's
+
+        return view(theme('quiz_attempt'), compact('title', 'quiz', 'attempt', 'question', 'answered', 'q_number', 'limitSeconds', 'secondsLeft'));
     }
 
-    public function answerSubmit(Request $request, $quiz_id){
-        $user = Auth::user();
-        //dd($request->rt);
-
-        $current_time = Carbon::now()->toDateTimeString();
-
-        if (is_array($request->questions) && count($request->questions)){
-            $attempt = $user->get_attempt($quiz_id);
-
-            $last_question_submitted_at = $attempt->last_question_submitted_at;
-            $remaining_time = $attempt->time_remaining;
-            $timer_remaining_time = $request->rt;
-//            $time_consumed = Carbon::parse($current_time)->diffInSeconds($last_question_submitted_at);
-
-            if($timer_remaining_time != ""){
-//                $attempt->time_remaining = $remaining_time - ($remaining_time - $timer_remaining_time);
-                $attempt->time_remaining = $timer_remaining_time;
-                $attempt->save();
-                $remaining_time = $attempt->time_remaining;
-            }
-
-
-            foreach ($request->questions as $question_id => $answer) {
-                $question = Question::find($question_id);
-                $answer = is_string($answer) ? $answer : json_encode($answer);
-
-                $is_correct = 0;
-                $r_score = 0;
-                $r_answer = 0;
-
-                if ($question->type === 'radio'){
-                    $option = QuestionOption::whereQuestionId($question_id)->whereIsCorrect(1)->first();
-                    if ($option && $option->id == $answer){
-                        $is_correct = 1;
-                        $r_score = $question->score;
-
-                    }
-                    else $r_answer = $option->id;
-                }elseif ($question->type === 'checkbox'){
-                    $correctOptions = QuestionOption::whereQuestionId($question_id)
-                        ->whereIsCorrect(1)
-                        ->pluck('id')
-                        ->toArray();
-                    
-                    $userAnswers = json_decode($answer, true);
-
-                    // Get incorrect options (that are not in correctOptions)
-                    $incorrectAnswers = array_diff($userAnswers, $correctOptions);
-
-                    // Check if user selected exactly the correct answers (no extras)
-                    if (!count($incorrectAnswers) && !count(array_diff($correctOptions, $userAnswers))) {
-                        $is_correct = 1;
-                        $r_score = $question->score;
-                    } else {
-                        $is_correct = 0; // Mark as incorrect if wrong options are selected
-                        $r_score = 0; // No score if incorrect answer is given
-                    }
-                }
-
-                $answerData = [
-                    'quiz_id'       => $quiz_id,
-                    'question_id'   => $question_id,
-                    'user_id'       => $user->id,
-                    'attempt_id'    => $attempt->id,
-                    'answer'        => $answer,
-                    'q_type'        => $question->type,
-                    'q_score'       => $question->score,
-                    'r_score'       => $r_score,
-                    'is_correct'    => $is_correct,
-                ];
-                Answer::create($answerData);
-                session()->forget('current_question');
-            }
-        }
-
-
-
-        return ['success' => 1, 'quiz_url' => route('quiz_attempt_url', $quiz_id), 'is_correct' => $is_correct , 'r_answer' => $r_answer, 'remaining_time'=>$remaining_time];
-    }
-
-    /**
-     * @param Request $request
-     * @param $course_id
-     * @return array
-     *
-     * Dashboard Tasks
-     */
-
-    public function newQuiz(Request $request, $course_id){
-        $rules = [
-            'title' => 'required'
-        ];
-
-        $validation = Validator::make($request->input(), $rules);
-
-        if ($validation->fails()){
-            $errors = $validation->errors()->toArray();
-
-            $error_msg = "<div class='alert alert-danger mb-3'>";
-            foreach ($errors as $error){
-                $error_msg .= "<p class='m-0'>{$error[0]}</p>";
-            }
-            $error_msg .= "</div>";
-
-            return ['success' => false, 'error_msg' => $error_msg];
-        }
-
-        $user_id = Auth::user()->id;
-
-        $lesson_slug = unique_slug($request->title, 'Content');
-        $sort_order = next_curriculum_item_id($course_id);
-
-        $data = [
-            'user_id'       => $user_id,
-            'course_id'     => $course_id,
-            'section_id'    => $request->section_id,
-            'title'         => clean_html($request->title),
-            'slug'          => $lesson_slug,
-            'text'          => clean_html($request->description),
-            'item_type'     => 'quiz',
-            'status'        => 1,
-            'sort_order'   => $sort_order,
-        ];
-
-        $lecture = Content::create($data);
-        $lecture->save_and_sync();
-
-        return ['success' => true, 'item_id' => $lecture->id];
-    }
-
-    public function updateQuiz(Request $request, $course_id, $item_id){
-        $rules = [
-            'title' => 'required'
-        ];
-        $validation = Validator::make($request->input(), $rules);
-
-        $enabled_question_banks = $request->question_banks;
-
-        if($enabled_question_banks == null){
-            QuestionBank::where("quiz_id", $item_id)->update(['status' => 0]);
-        } else {
-            QuestionBank::where("quiz_id", $item_id)->whereNotIn('id', $enabled_question_banks)->update(['status' => 0]);
-            QuestionBank::where("quiz_id", $item_id)->whereIn('id', $enabled_question_banks)->update(['status' => 1]);
-        }
-
-        $random_question = $request->random_question;
-        if(!$random_question){
-            $random_question = '0';
-        }
-
-
-        //dd($enabled_question_banks);
-
-        if ($validation->fails()){
-            $errors = $validation->errors()->toArray();
-            $error_msg = "<div class='alert alert-danger mb-3'>";
-            foreach ($errors as $error){
-                $error_msg .= "<p class='m-0'>{$error[0]}</p>";
-            }
-            $error_msg .= "</div>";
-            return ['success' => false, 'error_msg' => $error_msg];
-        }
-
-        $user_id = Auth::user()->id;
-
-        $lesson_slug = unique_slug($request->title, 'Content', $item_id);
-        $data = [
-            'title'         => clean_html($request->title),
-            'slug'          => $lesson_slug,
-            'text'          => clean_html($request->description),
-            'options'       => json_encode($request->quiz_option),
-            'quiz_gradable' => $request->quiz_gradable,
-            'random_question' => $random_question,
-        ];
-
-        $item = Content::find($item_id);
-        $item->save_and_sync($data);
-
-        return ['success' => true];
-    }
-
-    public function createQuestionBank(Request $request, $course_id, $quiz_id){
-        $validation = Validator::make($request->input(), ['question_bank_title' => 'required']);
-
-        if ($validation->fails()){
-            $errors = $validation->errors()->toArray();
-            $error_msg = "<div class='alert alert-danger mb-3'>";
-            foreach ($errors as $error){
-                $error_msg .= "<p class='m-0'>{$error[0]}</p>";
-            }
-            $error_msg .= "</div>";
-            return ['success' => false, 'error_msg' => $error_msg];
-        }
+    /** Save the answer to the current question and report whether it was right. */
+    public function answerSubmit(Request $request, int $quiz_id): array
+    {
+        $request->validate(['questions' => ['required', 'array']]);
 
         $user = Auth::user();
+        $attempt = $user->get_attempt($quiz_id);
+        abort_unless($attempt && $attempt->status === 'started', 403);
 
+        $this->tickClock($attempt);
 
-        $questionBankData = [
-            'user_id'       => $user->id,
-            'quiz_id'       => $quiz_id,
-            'question_bank_title'         => clean_html($request->question_bank_title),
-            'status'   => 1,
-        ];
+        $is_correct = 0;
+        $r_answer = 0;
+        $feedback = null;
+        $showEach = Content::find($quiz_id)?->option('show_answers', 'never') === 'after_each';
 
-        $questionBank = QuestionBank::create($questionBankData);
-        //dd($questionBank);
+        foreach ($request->questions as $question_id => $answer) {
+            $question = Question::where('quiz_id', $quiz_id)->findOrFail($question_id);
 
-
-        return ['success' => true, 'quiz_id' => $quiz_id];
-
-    }
-
-    public function createQuestion(Request $request, $course_id, $quiz_id){
-        $validation = Validator::make($request->input(), ['question_title' => 'required']);
-
-        if ($validation->fails()){
-            $errors = $validation->errors()->toArray();
-            $error_msg = "<div class='alert alert-danger mb-3'>";
-            foreach ($errors as $error){
-                $error_msg .= "<p class='m-0'>{$error[0]}</p>";
+            // A question can only be answered once per attempt.
+            if (Answer::where('attempt_id', $attempt->id)->where('question_id', $question->id)->exists()) {
+                continue;
             }
-            $error_msg .= "</div>";
-            return ['success' => false, 'error_msg' => $error_msg];
-        }
 
-        $question_bank = $request->question_bank;
-        //dd($request->all());
+            $answer = is_string($answer) ? $answer : json_encode($answer);
+            $r_score = 0;
 
-        $user = Auth::user();
-        $sort_order = $this->next_question_sort_id($quiz_id);
-
-
-        $questionData = [
-            'user_id'       => $user->id,
-            'quiz_id'       => $quiz_id,
-            'title'         => clean_html($request->question_title),
-            'image_id'      => $request->image_id,
-            'type'          => $request->question_type,
-            'score'         => $request->score,
-            'sort_order'   => $sort_order,
-            'question_bank_id'   => $question_bank,
-        ];
-
-        $question = Question::create($questionData);
-
-        if (is_array($request->options) && count($request->options)) {
-            $options = array_except($request->options, '{index}');
-            $sort = 0;
-            foreach ($options as $option) {
-                $sort++;
-
-                if ($sort) {
-                    $optionData = [
-                        'question_id' => $question->id,
-                        'title' => array_get($option, 'title'),
-                        'image_id' => array_get($option, 'image_id'),
-                        'd_pref' => array_get($option, 'd_pref'),
-                        'is_correct' => (int)array_get($option, 'is_correct'),
-                        'sort_order' => $sort,
-                    ];
-                    QuestionOption::create($optionData);
-                }
-            }
-        }
-        return ['success' => true, 'quiz_id' => $quiz_id];
-    }
-
-
-    public function loadQuestions(Request $request){
-        $quiz = Content::find($request->quiz_id);
-        $html = view_template_part( 'dashboard.courses.quiz.questions', compact('quiz'));
-        return ['success' => 1, 'html' => $html];
-    }
-
-    public function loadQuestionBanks(Request $request){
-        //$quiz = QuestionBank::where('quiz_id', $request->quiz_id)->get();
-//        dd($quiz);
-        $quiz = Content::find($request->quiz_id);
-        $html = view_template_part( 'dashboard.courses.quiz.question_bank_dropdown', compact('quiz'));
-        return ['success' => 1, 'html' => $html];
-    }
-
-    public function editQuestion(Request $request){
-        $question = Question::find($request->question_id);
-        $html = view_template_part( 'dashboard.courses.quiz.edit_question', compact('question'));
-        return ['success' => 1, 'html' => $html];
-    }
-
-    public function updateQuestion(Request $request){
-        $validation = Validator::make($request->input(), ['question_title' => 'required']);
-
-        if ($validation->fails()){
-            $errors = $validation->errors()->toArray();
-            $error_msg = "<div class='alert alert-danger mb-3'>";
-            foreach ($errors as $error){
-                $error_msg .= "<p class='m-0'>{$error[0]}</p>";
-            }
-            $error_msg .= "</div>";
-            return ['success' => false, 'error_msg' => $error_msg];
-        }
-
-        $question_id = $request->question_id;
-        $question_bank = $request->question_bank;
-
-        $questionData = [
-            'title' => clean_html($request->question_title),
-            'image_id' => $request->image_id,
-            'score' => $request->score,
-            'question_bank_id'   => $question_bank,
-        ];
-
-        Question::whereId($question_id)->update($questionData);
-
-        if (is_array($request->options) && count($request->options)) {
-            $options = array_except($request->options, '{index}');
-
-            $sort = 0;
-            foreach ($options as $option) {
-                $sort++;
-
-                $option_id = array_get($option, 'option_id');
-                $optionData = [
-                    'question_id' => $question_id,
-                    'title' => array_get($option, 'title'),
-                    'image_id' => array_get($option, 'image_id'),
-                    'd_pref' => array_get($option, 'd_pref'),
-                    'is_correct' => (int)array_get($option, 'is_correct'),
-                    'sort_order' => $sort,
-                ];
-                if ($option_id) {
-                    QuestionOption::whereId($option_id)->update($optionData);
+            if ($question->type === 'radio') {
+                $correct = QuestionOption::whereQuestionId($question->id)->whereIsCorrect(1)->first();
+                if ($correct && (string) $correct->id === $answer) {
+                    $is_correct = 1;
+                    $r_score = $question->score;
                 } else {
-                    QuestionOption::create($optionData);
+                    $r_answer = $correct->id ?? 0;
+                }
+            } elseif ($question->type === 'checkbox') {
+                $correctIds = QuestionOption::whereQuestionId($question->id)->whereIsCorrect(1)->pluck('id')->map(fn ($id) => (string) $id)->all();
+                $given = array_map('strval', (array) json_decode($answer, true));
+
+                // Exactly the correct options, nothing more, nothing less.
+                if (! array_diff($given, $correctIds) && ! array_diff($correctIds, $given)) {
+                    $is_correct = 1;
+                    $r_score = $question->score;
                 }
             }
-        }
-        $question = Question::find($request->question_id);
 
-        return ['success' => true, 'quiz_id' => $question->quiz_id];
-    }
+            Answer::create([
+                'quiz_id' => $quiz_id,
+                'question_id' => $question->id,
+                'user_id' => $user->id,
+                'attempt_id' => $attempt->id,
+                'answer' => $answer,
+                'q_type' => $question->type,
+                'q_score' => $question->score,
+                'r_score' => $r_score,
+                'is_correct' => $is_correct,
+            ]);
+            session()->forget('current_question');
 
-
-    /**
-     * @param Request $request
-     *
-     * Sort Quiz Questions
-     */
-    public function sortQuestions(Request $request){
-        if (is_array($request->questions) && count($request->questions)){
-            foreach ($request->questions as $short => $question){
-                Question::whereId($question)->update(['sort_order' => $short]);
+            // the correct options are only sent when the quiz shows answers after each question
+            if ($showEach && in_array($question->type, ['radio', 'checkbox'], true)) {
+                $feedback = ['correct' => (bool) $is_correct, 'correct_ids' => QuestionOption::whereQuestionId($question->id)->whereIsCorrect(1)->pluck('id')->all()];
             }
         }
+
+        return [
+            'success' => 1,
+            'quiz_url' => route('quiz_attempt_url', $quiz_id),
+            'is_correct' => $is_correct,
+            'r_answer' => $r_answer,
+            'remaining_time' => $attempt->time_remaining,
+            'feedback' => $feedback,
+        ];
     }
 
-    public function next_question_sort_id($quiz_id){
-        $sort = (int) DB::table('questions')->where('quiz_id', $quiz_id)->max('sort_order');
-        return $sort +1;
-    }
-    public function next_question_option_sort_id($question_id){
-        $sort = (int) DB::table('question_options')->where('question_id', $question_id)->max('sort_order');
-        return $sort +1;
-    }
+    /** Server side remaining time of an attempt. */
+    public function quizTimer(int $attempt_id): array
+    {
+        $attempt = Attempt::where('user_id', Auth::id())->findOrFail($attempt_id);
 
-    public function deleteQuestion(Request $request){
-        $question = Question::find($request->question_id);
-        $question->delete_sync();
+        return ['remaining' => $attempt->time_remaining, 'seconds' => $this->remainingSeconds($attempt)];
     }
 
-    public function deleteOption(Request $request){
-        QuestionOption::whereId($request->option_id)->delete();
+    public function myQuizAttempts(Request $request)
+    {
+        $attempts = TableSearch::paginate(Auth::user()->my_quiz_attempts()->with('quiz', 'course')->orderByDesc('ended_at'), $request, ['quiz.title', 'course.title']);
+
+        return view(theme('dashboard.quizzes.my_attempts'), ['title' => __t('my_quiz_attempts'), 'attempts' => $attempts]);
     }
 
+    /* -------------------------------------------------------------- timing */
 
-    /**
-     * Dashboard Instructor review
-     */
-
-    public function quizCourses(){
-        $title = __t('quiz_attempts');
-        $user = Auth::user();
-        $courses = $user->courses()->has('quizzes')->get();
-
-        return view(theme('dashboard.quizzes.index'), compact('title', 'courses'));
+    private function hasTimeLimit(Attempt $attempt): bool
+    {
+        return (int) $attempt->quiz?->option('time_limit') > 0;
     }
 
-    public function quizzes($course_id){
-        $title = __t('quizzes');
-        $course = Course::find($course_id);
-        return view(theme('dashboard.quizzes.quizzes'), compact('title', 'course'));
+    /** Seconds left: the stored "MM:SS" value minus the time since it was last stored. */
+    private function remainingSeconds(Attempt $attempt): int
+    {
+        [$minutes, $seconds] = array_pad(array_map('intval', explode(':', (string) $attempt->time_remaining)), 2, 0);
+        $stored = $minutes * 60 + $seconds;
+
+        $since = $attempt->last_question_submitted_at
+            ? (int) $attempt->last_question_submitted_at->diffInSeconds(Carbon::now(), true)
+            : 0;
+
+        return max(0, $stored - $since);
     }
 
-    public function attempts($quiz_id){
-        $title = __t('quiz_attempts');
-        $quiz = Quiz::find($quiz_id);
-        return view(theme('dashboard.quizzes.attempts'), compact('title', 'quiz'));
-    }
-
-    public function attemptDetail($attempt_id){
-        $title = __t('review_attempt');
-        $attempt = Attempt::find($attempt_id);
-        return view(theme('dashboard.quizzes.attempt'), compact('title', 'attempt'));
-    }
-
-    public function attemptReview(Request $request, $attempt_id){
-
-        $attempt = Attempt::find($attempt_id);
-
-        if ( ! $attempt ){
-            return redirect( route( 'courses_has_quiz' ) );
+    /** Persist the server computed remaining time (the client clock is never trusted). */
+    private function tickClock(Attempt $attempt): void
+    {
+        if (! $this->hasTimeLimit($attempt)) {
+            return;
         }
 
-        if ($request->review_btn === 'delete'){
-            //Delete this attempt
+        $left = $this->remainingSeconds($attempt);
 
-            $content = Content::find($attempt->quiz_id);
-            complete_content( $content, $attempt->user_id, 'delete' );
-
-            $temp_attempt = $attempt;
-
-            $attempt->delete();
-
-            return redirect( route( 'quiz_attempts', $temp_attempt->quiz_id ) )->with( 'success', 'Attempt has been deleted' );
-        }
-
-        $user = Auth::user();
-
-        if (is_array($request->answers) && count($request->answers)){
-            foreach ($request->answers as $answer_id => $answer){
-                $data = [
-                    'r_score'       => array_get($answer, 'review_score'),
-                    'is_correct'    => (int) array_get($answer, 'is_correct'),
-                ];
-
-                Answer::where('id', $answer_id)->update($data);
-            }
-
-            $attempt_review_data = [
-                'reviewer_id'   => $user->id,
-                'status'        => 'finished',
-                'is_reviewed'   => 1,
-                'reviewed_at'   => Carbon::now()->toDateTimeString(),
-            ];
-            $attempt->save_and_sync($attempt_review_data);
-        }
-
-        return back()->with('success', 'reviewed');
+        $attempt->update([
+            'time_remaining' => sprintf('%02d:%02d', intdiv($left, 60), $left % 60),
+            'last_question_submitted_at' => Carbon::now(),
+        ]);
     }
-
-    public function myQuizAttempts(){
-        $title = __t('my_quiz_attempts');
-
-        return view(theme('dashboard.quizzes.my_attempts'), compact('title'));
-    }
-
 }

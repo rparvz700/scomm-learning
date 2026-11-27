@@ -1,79 +1,58 @@
-<p align="center"><img src="https://res.cloudinary.com/dtfbvvkyp/image/upload/v1566331377/laravel-logolockup-cmyk-red.svg" width="400"></p>
+# SComm Learning Portal
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+Internal company learning portal (originally Teachify LMS), rebuilt on **Laravel 13 / PHP 8.3**.
+Employees sign in with a normal e-mail + password account, enrol themselves in courses (no purchases), follow
+lectures, assignments and quizzes, and download completion certificates. Instructors author courses; administrators
+manage users, categories, pages and settings.
 
-## About Laravel
+* Documentation of the code base: [`docs/PROJECT_DOCUMENTATION.md`](docs/PROJECT_DOCUMENTATION.md)
+* What changed in the Laravel 13 upgrade and how to deploy it: [`docs/UPGRADE_NOTES.md`](docs/UPGRADE_NOTES.md)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+PHP 8.3 with `mbstring, gd, intl, zip, fileinfo, curl, pdo_mysql` · MySQL 8 / MariaDB 10.6+ · Composer 2 · Node 22+ (only to build the new `summit` theme's CSS/JS).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Local setup
 
-## Learning Laravel
+```powershell
+composer install
+copy .env.example .env
+php artisan key:generate
+# create an empty database, put DB_* in .env, optionally ADMIN_EMAIL / ADMIN_PASSWORD
+php artisan migrate --seed
+npm install && npm run build   # front-end bundle for the summit theme (npm run dev while designing)
+php artisan serve
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+The redesigned interface is the `summit` theme: set `LMS_THEME=summit` in `.env`. Screens not yet redesigned fall back to the
+`edugator` theme automatically. Admins can browse every component at `/ui` (summit theme only).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+`php artisan db:seed` also creates demo accounts in non-production environments
+(`admin@demo.test`, `instructor@demo.test`, `student@demo.test`, password `password`).
 
-## Laravel Sponsors
+To start from the old production data: restore the SQL dump into a **new** database, point `DB_DATABASE` at it and run
+`php artisan migrate` (it upgrades the legacy schema in place).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## Everyday commands
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[British Software Development](https://www.britishsoftware.co)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- [UserInsights](https://userinsights.com)
-- [Fragrantica](https://www.fragrantica.com)
-- [SOFTonSOFA](https://softonsofa.com/)
-- [User10](https://user10.com)
-- [Soumettre.fr](https://soumettre.fr/)
-- [CodeBrisk](https://codebrisk.com)
-- [1Forge](https://1forge.com)
-- [TECPRESSO](https://tecpresso.co.jp/)
-- [Runtime Converter](http://runtimeconverter.com/)
-- [WebL'Agence](https://weblagence.com/)
-- [Invoice Ninja](https://www.invoiceninja.com)
-- [iMi digital](https://www.imi-digital.de/)
-- [Earthlink](https://www.earthlink.ro/)
-- [Steadfast Collective](https://steadfastcollective.com/)
-- [We Are The Robots Inc.](https://watr.mx/)
-- [Understand.io](https://www.understand.io/)
-- [Abdel Elrafa](https://abdelelrafa.com)
-- [Hyper Host](https://hyper.host)
-- [Appoly](https://www.appoly.co.uk)
-- [OP.GG](https://op.gg)
-- [云软科技](http://www.yunruan.ltd/)
+| | |
+|---|---|
+| Tests | `php artisan test` |
+| Code style | `vendor/bin/pint` |
+| Build learning records from existing data (run once after `migrate`) | `php artisan lms:sync-learning` |
+| Export / import a course (JSON) | `php artisan course:export 12 --out=course.json` · `php artisan course:import course.json --dry-run` |
+| Install starter course templates | `php artisan lms:seed-templates` |
+| Assignment reminders (scheduled daily) | `php artisan lms:remind-assignments` |
+| Reminder e-mails | `php artisan lms:send-reminders --upcoming` (scheduled weekly; `--dry-run` to preview) |
+| Scheduler | `* * * * * php artisan schedule:run` |
 
-## Contributing
+## Configuration
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Everything environment specific is in `.env` (see `.env.example`); portal behaviour is in `config/lms.php`
+(registration, companies and their default course, HR API token, reminders). Site settings that administrators edit
+(title, date format, allowed upload types …) live in the `options` table, managed under *Admin → Settings*.
 
-## Code of Conduct
+## HR integration
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`POST /api/v1/employees` with `Authorization: Bearer <LMS_API_TOKEN>` creates a student and enrols them in their
+company's default course. See `app/Http/Controllers/Api/EmployeeController.php` for the payload.

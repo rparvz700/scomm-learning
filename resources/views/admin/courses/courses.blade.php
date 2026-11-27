@@ -12,7 +12,7 @@
 
 @section('content')
 
-    <form action="" method="get">
+    <form action="" method="post">@csrf
 
         <div class="courses-actions-wrap">
 
@@ -84,7 +84,6 @@
                     <td><input class="bulk_check_all" type="checkbox" /></td>
                     <th>{{__t('thumbnail')}}</th>
                     <th>{{__t('title')}}</th>
-                    <th>{{__t('price')}}</th>
                     <th>#</th>
                 </tr>
 
@@ -107,9 +106,9 @@
 
                             <p class="m-0 text-muted">
                                 @php
-                                    $lectures_count = $course->lectures->count();
-                                    $quiz_count = $course->quizzes->count();
-                                    $assignments_count = $course->assignments->count();
+                                    $lectures_count = $course->total_lectures;
+                                    $quiz_count = $course->total_quiz;
+                                    $assignments_count = $course->total_assignments;
                                 @endphp
 
                                 <span class="course-list-lecture-count">{{$lectures_count}} {{__t('lectures')}}</span>
@@ -122,7 +121,6 @@
                                 @endif
                             </p>
                         </td>
-                        <td>{!! $course->price_html() !!}</td>
 
                         <td>
 
