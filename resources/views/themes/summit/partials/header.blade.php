@@ -23,7 +23,8 @@
         </button>
 
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ __('ui.app.name') }}">
-            <img src="{{ asset('themes/summit/brand/logo-full-on-dark.svg') }}" alt="{{ __('ui.app.name') }}" class="h-8 w-auto">
+            <img src="{{ asset('themes/summit/brand/logo-full-on-dark.svg') }}" alt="{{ __('ui.app.name') }}" class="brand-full h-8 w-auto">
+            <img src="{{ asset('themes/summit/brand/logo-mark.svg') }}" alt="" aria-hidden="true" class="brand-mark h-8 w-8">
         </a>
 
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -68,3 +69,8 @@
         <div class="px-3 pt-2 sm:hidden">@include('themes.summit.partials.language-switch')</div>
     </nav>
 </header>
+<style>
+/* on a phone the short logo leaves room for the search box and keeps the header inside the screen */
+.brand-mark{display:none}
+@media (max-width:639px){.brand-full{display:none}.brand-mark{display:block}}
+</style>

@@ -29,7 +29,7 @@
         <div class="flex flex-wrap items-center gap-3">
             <div class="flex gap-1 rounded-md border border-line p-1" role="group" aria-label="{{ __('ui.sessions.cal_scale') }}">
                 @foreach(['month', 'quarter', 'year'] as $scale)
-                    <a href="{{ $nav($month->format('Y-m'), $scale) }}" @class(['rounded-sm px-3 py-1.5 text-sm font-bold', 'bg-brand text-white' => $view === $scale, 'text-ink hover:bg-surface-alt' => $view !== $scale]) @if($view === $scale) aria-current="true" @endif>{{ __('ui.sessions.scale_'.$scale) }}</a>
+                    <a href="{{ $nav($month->format('Y-m'), $scale) }}" @class(['rounded-sm px-3 py-1.5 text-sm font-bold', 'bg-brand text-on-brand' => $view === $scale, 'text-ink hover:bg-surface-alt' => $view !== $scale]) @if($view === $scale) aria-current="true" @endif>{{ __('ui.sessions.scale_'.$scale) }}</a>
                 @endforeach
             </div>
             @if($manager)

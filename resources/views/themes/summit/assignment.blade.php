@@ -28,7 +28,9 @@
                         const r = await fetch('{{ route('assignment_upload', [$course->slug, $assignment->id]) }}', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', Accept: 'application/json' }, body, credentials: 'same-origin' });
                         const j = await r.json(); if (r.ok) this.files.push(...j.files); else this.error = j.message || @js(__('ui.inst.upload_failed')); this.busy = false; e.target.value = ''; } }">@csrf
                     <x-ui.field name="assignment_text" :label="__('ui.inst.your_answer')"><x-ui.textarea name="assignment_text" rows="8">{{ old('assignment_text') }}</x-ui.textarea></x-ui.field>
+                    @if($errors->any())<x-ui.alert type="danger">{{ $errors->first() }}</x-ui.alert>@endif
                     <div class="space-y-2"><label for="files" class="block text-sm font-bold">{{ __('ui.inst.attach_files') }}</label>
+                        @if((int) $assignment->option('upload_attachment_limit') > 0 || (int) $assignment->option('upload_attachment_size_limit') > 0)<p class="text-xs text-muted">{{ __('ui.inst.attach_hint', ['files' => (int) $assignment->option('upload_attachment_limit') ?: 10, 'mb' => (int) $assignment->option('upload_attachment_size_limit') ?: 10]) }}</p>@endif
                         <input id="files" type="file" multiple x-on:change="upload" class="block w-full text-sm" x-bind:disabled="busy">
                         <p x-show="error" x-cloak class="text-sm font-bold text-danger-text" role="alert" x-text="error"></p>
                         <ul class="text-sm"><template x-for="f in files" :key="f.id"><li><x-ui.icon name="paperclip" /> <span x-text="f.name"></span><input type="hidden" name="assignment_attachments[]" :value="f.id"></li></template></ul></div>

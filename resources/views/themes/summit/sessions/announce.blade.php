@@ -133,7 +133,7 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
-                <x-ui.button type="submit" name="action" value="publish" icon="paper-plane" onclick="return confirm(@js(__('ui.ann.publish_confirm')))">{{ $locked ? __('ui.ann.publish_again') : __('ui.ann.publish') }}</x-ui.button>
+                <x-ui.button type="submit" name="action" value="publish" icon="paper-plane" onclick="return confirm({{ \Illuminate\Support\Js::from(__('ui.ann.publish_confirm')) }})">{{ $locked ? __('ui.ann.publish_again') : __('ui.ann.publish') }}</x-ui.button>
                 <x-ui.button type="submit" name="action" value="draft" variant="outline" icon="save">{{ __('ui.ann.save_draft') }}</x-ui.button>
                 <x-ui.button type="submit" name="action" value="preview" variant="outline" icon="eye">{{ __('ui.ann.save_preview') }}</x-ui.button>
                 <x-ui.button :href="route('sessions.show', $session->id)" variant="ghost">{{ __('ui.common.cancel') }}</x-ui.button>

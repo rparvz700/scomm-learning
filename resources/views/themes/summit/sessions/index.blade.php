@@ -16,7 +16,7 @@
         <div class="flex gap-1 rounded-md border border-line p-1" role="group">
             @foreach(['upcoming', 'past'] as $tab)
                 <a href="{{ route('sessions.index', array_filter(['when' => $tab, 'q' => request('q'), 'mine' => $manager && $mineOnly ? 1 : null])) }}"
-                   @class(['rounded-sm px-3 py-1.5 text-sm font-bold', 'bg-brand text-white' => $when === $tab, 'text-ink hover:bg-surface-alt' => $when !== $tab]) @if($when === $tab) aria-current="true" @endif>{{ __('ui.sessions.'.$tab) }}</a>
+                   @class(['rounded-sm px-3 py-1.5 text-sm font-bold', 'bg-brand text-on-brand' => $when === $tab, 'text-ink hover:bg-surface-alt' => $when !== $tab]) @if($when === $tab) aria-current="true" @endif>{{ __('ui.sessions.'.$tab) }}</a>
             @endforeach
         </div>
         <input type="hidden" name="when" value="{{ $when }}">

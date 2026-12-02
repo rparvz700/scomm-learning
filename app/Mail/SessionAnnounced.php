@@ -34,7 +34,7 @@ class SessionAnnounced extends Mailable implements ShouldQueue
     private function cover(): ?array
     {
         $cover = AnnouncementLetter::build($this->announcement)['cover'];
-        if (! $cover || $cover->size > 3 * 1024 * 1024) {
+        if (! $cover || $cover->size > 300 * 1024) {   // sent to everyone it reaches: a bigger picture would make over a gigabyte of mail
             return null;
         }
 

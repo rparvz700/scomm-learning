@@ -89,6 +89,8 @@
     /* icon fonts keep their own family even in Bangla */
     .la, .las, .lab { font-family: "Line Awesome Free" !important; }
     :focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+    /* the heading that receives focus after a page change is not a control, so it gets no ring */
+    #main h1[tabindex="-1"]:focus-visible { box-shadow: none; }
     [x-cloak] { display: none !important; }
 }
 

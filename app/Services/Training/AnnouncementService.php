@@ -2,6 +2,7 @@
 
 namespace App\Services\Training;
 
+use App\Jobs\NotifyAnnouncementAudience;
 use App\Mail\SessionAnnounced;
 use App\Mail\SessionInterestDecided;
 use App\Models\Training\SessionAnnouncement;
@@ -11,6 +12,7 @@ use App\Models\Training\TrainingParticipant;
 use App\Models\Training\TrainingSession;
 use App\Models\User;
 use App\Notifications\LearningNotice;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,18 +23,38 @@ use Throwable;
 class AnnouncementService
 {
     /** Open the announcement and tell everyone it reaches (portal notice and e-mail with the attachments). Returns how many were told. */
+    /** Open the announcement and start telling its audience. Returns how many people it will reach. */
     public function publish(SessionAnnouncement $announcement): int
     {
         $announcement->update(['status' => 'open', 'published_at' => $announcement->published_at ?? now()]);
+        $reach = $this->audience($announcement)->count();
+        NotifyAnnouncementAudience::dispatch($announcement->id);
+
+        return $reach;
+    }
+
+    /** People the announcement reaches who are not already in the session. */
+    private function audience(SessionAnnouncement $announcement): Builder
+    {
+        $already = TrainingParticipant::where('session_id', $announcement->session_id)->pluck('user_id');
+
+        return $announcement->audienceQuery()->whereNotIn('id', $already);
+    }
+
+    /** The notice and the letter for every person (the work behind the job; the letter is loaded once, not once per person). */
+    public function notifyAudience(SessionAnnouncement $announcement): int
+    {
+        $announcement->load('session.trainer', 'session.days', 'session.speakers', 'files');
         $session = $announcement->session;
-        $already = TrainingParticipant::where('session_id', $session->id)->pluck('user_id');
+        $link = route('sessions.announcement.show', $session->id);
+        $closes = $announcement->closes_at->format('j M Y, H:i');
         $told = 0;
 
-        $announcement->audienceQuery()->whereNotIn('id', $already)->orderBy('id')->chunkById(200, function ($users) use ($announcement, $session, &$told) {
+        $this->audience($announcement)->orderBy('id')->chunkById(200, function ($users) use ($announcement, $session, $link, $closes, &$told) {
             foreach ($users as $user) {
                 /** @var User $user */
-                $user->notify(new LearningNotice('session_announced', $session->title, route('sessions.announcement.show', $session->id), $announcement->closes_at->format('j M Y, H:i')));
-                $this->mail($user, new SessionAnnounced($user->name, $announcement->load('session.trainer', 'session.days', 'session.speakers', 'files')));
+                $user->notify(new LearningNotice('session_announced', $session->title, $link, $closes));
+                $this->mail($user, new SessionAnnounced($user->name, $announcement));
                 $told++;
             }
         });

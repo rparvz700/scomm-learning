@@ -34,6 +34,20 @@ class InstructorScreensTest extends TestCase
         return [$teacher, $student, $course->fresh(), $assignment, $quiz];
     }
 
+    public function test_an_assignment_enforces_its_own_file_count_and_size_limits(): void
+    {
+        [$teacher, $student, $course, $assignment] = $this->setUpCourse();
+        $assignment->update(['options' => json_encode(['total_number' => 10, 'pass_number' => 5, 'upload_attachment_limit' => '1', 'upload_attachment_size_limit' => '1'])]);
+        $url = route('single_assignment', [$course->slug, $assignment->id]);
+        $upload = route('assignment_upload', [$course->slug, $assignment->id]);
+        $this->actingAs($student)->post($url)->assertRedirect();
+
+        $this->postJson($upload, ['files' => [UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'), UploadedFile::fake()->create('b.pdf', 10, 'application/pdf')]])->assertStatus(422);   // one file allowed
+        $this->postJson($upload, ['files' => [UploadedFile::fake()->create('big.pdf', 2048, 'application/pdf')]])->assertStatus(422);   // 1 MB allowed
+        $id = $this->postJson($upload, ['files' => [UploadedFile::fake()->create('ok.pdf', 500, 'application/pdf')]])->assertOk()->json('files.0.id');
+        $this->post($url, ['assignment_text' => 'x', 'assignment_attachments' => [$id, $id + 1]])->assertSessionHasErrors('assignment_attachments');   // two attached files
+    }
+
     public function test_assignment_round_trip_with_a_file_upload_and_grading(): void
     {
         [$teacher, $student, $course, $assignment] = $this->setUpCourse();

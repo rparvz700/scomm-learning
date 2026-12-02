@@ -179,6 +179,11 @@ class AnnouncementLetterTest extends TestCase
         }
         $this->assertStringContainsString('<img src="data:image', $html);   // the cover is inside the message (rendered inline here, a cid: part when sent)
         $this->assertStringNotContainsString('Ignored because', $html);
+        $this->assertStringContainsString($session->title, $html);   // the letter names the session, not only the subject line
+
+        // a big picture is not embedded: it would be repeated in every message sent to the whole audience
+        $a->files()->update(['size' => 400 * 1024]);
+        $this->assertStringNotContainsString('<img src="data:image', (new SessionAnnounced('Rima', $a->fresh()->load('session.trainer', 'session.days', 'session.speakers', 'files')))->render());
     }
 
     public function test_trainer_details_are_edited_and_shown_in_the_trainer_list(): void

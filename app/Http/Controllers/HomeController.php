@@ -118,9 +118,11 @@ class HomeController extends Controller
             },
         };
 
-        $courses = $courses->paginate($r->perpage ?: 10)->withQueryString();
+        // the carousel view has no pages: it shows up to 30 matching courses in the same order
+        $flowCourses = (clone $courses)->with(['author', 'category'])->limit(30)->get();
+        $courses = $courses->paginate($r->perpage ?: 9)->withQueryString();
 
-        return view(theme('courses'), compact('title', 'courses', 'categories', 'topics', 'mandatory_ids'));
+        return view(theme('courses'), compact('title', 'courses', 'flowCourses', 'categories', 'topics', 'mandatory_ids'));
     }
 
     /** Employees see courses for their own company plus those open to everyone. */

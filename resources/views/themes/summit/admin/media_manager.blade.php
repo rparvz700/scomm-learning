@@ -24,7 +24,7 @@
             <li class="overflow-hidden rounded-md border border-line bg-surface">
                 <div class="flex aspect-video items-center justify-center bg-surface-2">@if($isImage)<img src="{{ media_image_uri($media)->image_sm }}" alt="{{ $media->alt_text }}" loading="lazy" class="size-full object-cover">@else<x-ui.icon name="file" class="text-4xl text-muted" />@endif</div>
                 <div class="space-y-1 p-2 text-xs"><p class="truncate font-bold" title="{{ $media->name }}">{{ $media->title ?: $media->name }}</p><p class="text-muted">{{ $media->readable_size ?? $media->file_size }} · {{ $media->mime_type }}</p>
-                    <div class="flex gap-1"><x-ui.button type="button" size="sm" variant="ghost" x-on:click="edit = { id: {{ $media->id }}, title: @js((string) $media->title), alt: @js((string) $media->alt_text) }">{{ __('ui.common.edit') }}</x-ui.button><x-ui.button type="button" size="sm" variant="ghost" class="!text-danger-text" x-on:click="remove({{ $media->id }})">{{ __('ui.common.delete') }}</x-ui.button></div></div>
+                    <div class="flex gap-1"><x-ui.button type="button" size="sm" variant="ghost" x-on:click="edit = { id: {{ $media->id }}, title: {{ \Illuminate\Support\Js::from((string) $media->title) }}, alt: {{ \Illuminate\Support\Js::from((string) $media->alt_text) }} }">{{ __('ui.common.edit') }}</x-ui.button><x-ui.button type="button" size="sm" variant="ghost" class="!text-danger-text" x-on:click="remove({{ $media->id }})">{{ __('ui.common.delete') }}</x-ui.button></div></div>
             </li>
         @endforeach
     </ul>

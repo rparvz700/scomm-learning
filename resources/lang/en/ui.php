@@ -60,6 +60,7 @@ return [
     ],
 
     'common' => [
+        'deleted_user' => 'Deleted user', 'actions' => 'Actions',
         'save' => 'Save',
         'cancel' => 'Cancel',
         'close' => 'Close',
@@ -191,6 +192,14 @@ return [
 
     'catalogue' => [
         'title' => 'Browse courses',
+        'view_label' => 'View',
+        'view_grid' => 'Grid view',
+        'view_flow' => 'Carousel view',
+        'flow_prev' => 'Previous course',
+        'flow_next' => 'Next course',
+        'flow_open' => 'View course',
+        'flow_hours' => ':count h to complete',
+        'flow_quizzes' => ':count quizzes',
         'filters' => 'Filters',
         'topic' => 'Topic',
         'all_topics' => 'All topics',
@@ -357,7 +366,7 @@ return [
     'studio' => [
         'import' => 'Import a course',
         'from_file' => 'Import as a NEW course',
-        'from_file_hint' => 'Creates a separate draft copy, even if the course already exists here. Nothing existing is changed.',
+        
         'update_title' => 'Update an EXISTING course',
         'update_hint' => 'Applies a file exported from a course to that same course (matched by its internal id). Lessons and questions that are in both are updated in place, so learner progress and certificates stay. New ones are added. A backup version is saved first.',
         'update_remove' => 'Also remove lessons and questions that are not in the file (learner progress on them is deleted)',
@@ -477,6 +486,7 @@ return [
     ],
 
     'outline' => [
+        'select_all' => 'Select all',
         'bad_video' => 'That video link is not supported. Use a YouTube or Vimeo link, or an https link to an .mp4 or .webm file.',
         'video_link' => 'Video link',
         'video_hint' => 'YouTube, Vimeo or a direct .mp4/.webm link. Leave empty for a text-only lesson.',
@@ -524,6 +534,7 @@ quiz: Check your understanding',
     ],
 
     'sessions' => [
+        'questions_none' => 'No questions yet.', 'tr_status' => 'Status', 'tr_institute_placeholder' => 'Institute or company',
         'title' => 'Sessions',
         'intro' => 'Live training sessions you are enrolled in. Your trainer or L&D adds you; attendance is recorded for each day.',
         'intro_all' => 'Every live training session. Switch to "Only mine" to see just the ones you take part in.',
@@ -602,7 +613,7 @@ quiz: Check your understanding',
         'f_title' => 'Title', 'f_batch' => 'Batch number', 'f_mode' => 'Mode', 'f_location' => 'Location or join link', 'f_focus' => 'Focus', 'f_trainer' => 'Trainer', 'f_trainer_none' => 'No trainer yet',
         'f_description' => 'Description', 'f_outline' => 'Outline', 'f_summary' => 'Summary', 'f_status' => 'Status', 'status_published' => 'Published', 'status_draft' => 'Draft', 'status_cancelled' => 'Cancelled',
         'days_title' => 'Days', 'days_hint' => 'One row per day. Attendance is recorded per day and the session is complete when someone attended every day.', 'add_day' => 'Add a day', 'remove_day' => 'Remove', 'day_date' => 'Date', 'day_from' => 'From', 'day_to' => 'To',
-        'survey_title' => 'Survey windows', 'survey_hint' => 'When the participant survey and the manager survey are open.', 'f_survey_start' => 'Participants from', 'f_survey_expiry' => 'Participants until', 'f_manager_start' => 'Managers from', 'f_manager_expiry' => 'Managers until',
+        'survey_hint' => 'When the participant survey and the manager survey are open.', 'f_survey_start' => 'Participants from', 'f_survey_expiry' => 'Participants until', 'f_manager_start' => 'Managers from', 'f_manager_expiry' => 'Managers until',
         'delete' => 'Delete session', 'delete_confirm' => 'Delete this session with its participants and attendance? This cannot be undone.', 'save' => 'Save',
         'add_people' => 'Add participants', 'add_people_hint' => 'Paste e-mail addresses (separated by commas, spaces or new lines) or upload a CSV file. You can check the matches before anyone is added.',
         'emails' => 'E-mail addresses', 'csv_file' => 'CSV file', 'check_matches' => 'Check matches', 'no_emails' => 'No valid e-mail addresses were found.',
@@ -805,6 +816,8 @@ quiz: Check your understanding',
     ],
 
     'inst' => [
+        'attach_hint' => 'Up to :files file(s), :mb MB each.',
+        'approve_enrolment' => 'Approve', 'reject_confirm' => 'Reject this enrolment request?',
         'tab_info' => 'Information',
         'tab_enrolment' => 'Enrolment',
         'tab_drip' => 'Release schedule',
@@ -1036,7 +1049,7 @@ quiz: Check your understanding',
     ],
 
     'ann' => [
-        'tab' => 'Announce', 'tab_interest' => 'Interest', 'no_interest_yet' => 'This session has not been announced yet, so there is no interest list. Announce it below and the Interest tab will fill as people respond.', 'announce_title' => 'Announce this session', 'list_title' => 'Announcements', 'list_intro' => 'Sessions announced to people so they can show interest. Open one to see who is interested and decide.', 'list_none' => 'No sessions have been announced yet.',
+        'tab' => 'Announce', 'err_cutoff_late' => 'The cutoff must be before the session starts.', 'tab_interest' => 'Interest', 'no_interest_yet' => 'This session has not been announced yet, so there is no interest list. Announce it below and the Interest tab will fill as people respond.', 'announce_title' => 'Announce this session', 'list_title' => 'Announcements', 'list_intro' => 'Sessions announced to people so they can show interest. Open one to see who is interested and decide.', 'list_none' => 'No sessions have been announced yet.',
         'state_draft' => 'Draft', 'state_open' => 'Open', 'state_cancelled' => 'Cancelled', 'state_closed' => 'Interest closed', 'state_interested' => 'Interested', 'state_approved' => 'Approved', 'state_waitlisted' => 'On the waiting list', 'state_declined' => 'Not taken this time', 'state_withdrawn' => 'Withdrawn',
         'closes_at' => 'Closes :when', 'closed_at' => 'Closed :when', 'go_interest' => 'See who is interested',
         'audience' => 'Who is it for?', 'everyone' => 'Whole organisation (all active people)', 'selected' => 'Chosen people', 'people' => 'Individual people', 'people_hint' => 'E-mail addresses or employee IDs, separated by commas, spaces or new lines.',

@@ -102,7 +102,7 @@ class AnnouncementController extends Controller
             'audience_mode' => ['required', 'in:everyone,selected'],
             'company' => ['array'], 'company.*' => ['string', 'max:50'], 'department' => ['array'], 'department.*' => ['integer'], 'designation' => ['array'], 'designation.*' => ['integer'],
             'people' => ['nullable', 'string', 'max:5000'],
-            'opens_at' => ['nullable', 'date'], 'closes_at' => ['required', 'date', $request->filled('opens_at') ? 'after:opens_at' : 'date', $publish ? 'after:now' : 'date'],
+            'opens_at' => ['nullable', 'date'], 'closes_at' => ['required', 'date', $request->filled('opens_at') ? 'after:opens_at' : 'date', $publish ? 'after:now' : 'date', $publish && $session->starts_at ? 'before_or_equal:'.$session->starts_at->toDateTimeString() : 'date'],
             'seats' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'greeting' => ['nullable', 'string', 'max:120'], 'intro' => ['nullable', 'string', 'max:5000'], 'closing' => ['nullable', 'string', 'max:2000'], 'signature' => ['nullable', 'string', 'max:255'],
             'key_areas' => ['nullable', 'array', 'max:20'], 'key_areas.*' => ['nullable', 'string', 'max:300'], 'notes' => ['nullable', 'array', 'max:20'], 'notes.*' => ['nullable', 'string', 'max:300'],
@@ -113,7 +113,7 @@ class AnnouncementController extends Controller
             'bn.key_areas' => ['nullable', 'array', 'max:20'], 'bn.key_areas.*' => ['nullable', 'string', 'max:300'], 'bn.notes' => ['nullable', 'array', 'max:20'], 'bn.notes.*' => ['nullable', 'string', 'max:300'],
             'files' => ['array', 'max:5'], 'files.*' => ['file', 'max:10240', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,png,jpg,jpeg,zip,txt'],
             'remove_files' => ['array'], 'remove_files.*' => ['integer'],
-        ]);
+        ], ['closes_at.before_or_equal' => __('ui.ann.err_cutoff_late')]);
 
         // chosen people are typed as e-mails or employee ids
         $people = collect(preg_split('/[\s,;]+/', (string) ($data['people'] ?? ''), -1, PREG_SPLIT_NO_EMPTY))->map(fn ($v) => mb_strtolower(trim($v)))->unique();

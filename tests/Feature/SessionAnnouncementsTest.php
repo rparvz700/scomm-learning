@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\NotifyAnnouncementAudience;
 use App\Mail\SessionAnnounced;
 use App\Mail\SessionInterestDecided;
 use App\Models\Company;
@@ -14,10 +15,13 @@ use App\Models\Training\TrainingSessionDay;
 use App\Models\Training\TrainingTrainer;
 use App\Models\User;
 use App\Services\Home\Widgets\OpenSessionsWidget;
+use App\Services\Training\AnnouncementService;
 use App\Support\Access;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -234,6 +238,45 @@ class SessionAnnouncementsTest extends TestCase
 
         $this->actingAs($lnd)->get(route('sessions.interests', $fresh->id))->assertRedirect(route('sessions.announce', $fresh->id))->assertSessionHas('info', __('ui.ann.no_interest_yet'));
         $this->followingRedirects()->get(route('sessions.interests', $fresh->id))->assertSee(__('ui.ann.no_interest_yet'));
+    }
+
+    public function test_the_publish_button_asks_for_confirmation_with_a_working_script(): void
+    {
+        $lnd = $this->lnd();
+        $session = $this->makeSession('Confirm me');
+
+        // a Blade directive written inside a component tag is not compiled: it would reach the browser as text and break the confirmation
+        $this->actingAs($lnd)->get(route('sessions.announce', $session->id))->assertOk()
+            ->assertDontSee('@js(', false)->assertSee('return confirm(', false)->assertSee(__('ui.ann.publish_confirm'));
+    }
+
+    public function test_publishing_hands_the_notices_to_the_queue_instead_of_doing_them_in_the_request(): void
+    {
+        Queue::fake();
+        $lnd = $this->lnd();
+        $session = $this->makeSession('Big audience');
+        User::factory()->count(3)->create();
+        $announcement = $this->announce($session, ['status' => 'draft']);
+
+        $told = app(AnnouncementService::class)->publish($announcement);
+
+        $this->assertGreaterThanOrEqual(3, $told);   // the button reports how many people it reaches
+        Queue::assertPushed(NotifyAnnouncementAudience::class, fn ($job) => $job->announcementId === $announcement->id);
+        $this->assertSame(0, DB::table('notifications')->count());   // nothing was sent inside the request
+
+        // the job itself does the telling
+        (new NotifyAnnouncementAudience($announcement->id))->handle(app(AnnouncementService::class));
+        $this->assertGreaterThanOrEqual(3, DB::table('notifications')->count());
+    }
+
+    public function test_the_cutoff_cannot_be_after_the_session_starts(): void
+    {
+        $lnd = $this->lnd();
+        $session = $this->makeSession('Soon', ['starts_at' => now()->addDays(3), 'ends_at' => now()->addDays(3)]);
+        $base = ['audience_mode' => 'everyone', 'action' => 'publish'];
+
+        $this->actingAs($lnd)->post(route('sessions.announce.save', $session->id), $base + ['closes_at' => now()->addDays(5)->format('Y-m-d\TH:i')])->assertSessionHasErrors('closes_at');
+        $this->post(route('sessions.announce.save', $session->id), $base + ['closes_at' => now()->addDays(2)->format('Y-m-d\TH:i')])->assertSessionHasNoErrors();
     }
 
     public function test_only_l_and_d_can_announce_or_decide(): void

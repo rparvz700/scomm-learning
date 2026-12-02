@@ -24,7 +24,7 @@
                 <span class="relative" x-data="{ open: false }" x-on:mouseenter="open = true" x-on:mouseleave="open = false" x-on:keydown.escape="open = false">
                     <a href="{{ $openMonth }}" data-date="{{ $day->toDateString() }}" data-count="{{ count($rows) }}" aria-describedby="tip-{{ $day->toDateString() }}"
                        x-on:focus="open = true" x-on:blur="open = false" x-on:click="if (window.matchMedia('(hover: none)').matches && !open) { $event.preventDefault(); open = true }"
-                       @class(['block rounded-sm py-1 font-bold hover:underline', 'bg-info-bg text-info-text' => count($rows) === 1, 'bg-brand text-white' => count($rows) > 1, 'ring-1 ring-brand' => $day->isToday()])>{{ $day->day }}</a>
+                       @class(['block rounded-sm py-1 font-bold hover:underline', 'bg-info-bg text-info-text' => count($rows) === 1, 'bg-brand text-on-brand' => count($rows) > 1, 'ring-1 ring-brand' => $day->isToday()])>{{ $day->day }}</a>
                     @include('themes.summit.sessions._day-tip', ['date' => $day->toDateString(), 'rows' => $rows, 'column' => $day->dayOfWeek, 'row' => (int) floor(($first->dayOfWeek + $day->day - 1) / 7)])
                 </span>
             @else

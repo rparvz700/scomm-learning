@@ -3,7 +3,7 @@
     <div class="rounded-lg border border-line bg-surface p-5 sm:p-7">
         <div class="mb-4 flex gap-1 rounded-md bg-surface-alt p-1 text-sm font-bold" role="tablist">
             @foreach(['month' => 'tab_month', 'all' => 'tab_all'] as $key => $label)
-                <button type="button" role="tab" x-on:click="tab = '{{ $key }}'" :aria-selected="(tab === '{{ $key }}').toString()" :class="tab === '{{ $key }}' ? 'bg-brand text-white' : 'text-muted hover:text-ink'" class="flex-1 cursor-pointer rounded-sm px-3 py-2">{{ __('ui.hm.'.$label) }}</button>
+                <button type="button" role="tab" x-on:click="tab = '{{ $key }}'" :aria-selected="(tab === '{{ $key }}').toString()" :class="tab === '{{ $key }}' ? 'bg-brand text-on-brand' : 'text-muted hover:text-ink'" class="flex-1 cursor-pointer rounded-sm px-3 py-2">{{ __('ui.hm.'.$label) }}</button>
             @endforeach
         </div>
         @foreach(['month', 'all'] as $period)

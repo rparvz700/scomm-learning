@@ -84,7 +84,7 @@ class CourseController extends Controller
 
         $request->validate([
             'assignment_text' => ['nullable', 'string'],
-            'assignment_attachments' => ['nullable', 'array', 'max:10'],
+            'assignment_attachments' => ['nullable', 'array', 'max:'.(((int) $assignment->option('upload_attachment_limit')) > 0 ? (int) $assignment->option('upload_attachment_limit') : 10)],
             'assignment_attachments.*' => ['integer'],
         ]);
 
@@ -135,7 +135,10 @@ class CourseController extends Controller
         $this->authorize('access', [$course, $assignment]);
         abort_unless($assignment->has_submission()->where('status', 'submitting')->exists(), 403);
 
-        $request->validate(['files' => ['required', 'array', 'max:10'], 'files.*' => ['file', 'max:'.$media->maxSizeKb()]]);
+        // the assignment's own limits (set by the instructor) apply on top of the site's: files per submission and megabytes per file
+        $maxFiles = (int) $assignment->option('upload_attachment_limit');
+        $sizeKb = (int) $assignment->option('upload_attachment_size_limit') > 0 ? min($media->maxSizeKb(), (int) $assignment->option('upload_attachment_size_limit') * 1024) : $media->maxSizeKb();
+        $request->validate(['files' => ['required', 'array', 'max:'.($maxFiles > 0 ? $maxFiles : 10)], 'files.*' => ['file', 'max:'.$sizeKb]]);
 
         $saved = [];
         foreach ($request->file('files') as $file) {

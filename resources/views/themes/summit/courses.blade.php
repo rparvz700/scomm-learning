@@ -8,13 +8,17 @@
     $has = request()->hasAny(['q', 'category', 'topic', 'level', 'rating', 'video_duration', 'mandatory']);
     $durations = ['0_2', '3_5', '6_10', '11_20', '21'];
 @endphp
-<div class="container-page py-6" x-data="{ filters: false }">
+<div class="container-page py-6" x-data="{ filters: false, view: (() => { try { return localStorage.getItem('courseView') === 'grid' ? 'grid' : 'flow'; } catch (e) { return 'flow'; } })(), setView(v) { this.view = v; try { localStorage.setItem('courseView', v); } catch (e) {} } }">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-3xl font-bold text-heading">{{ $heading }}</h1>
             <p class="text-sm text-muted">{{ trans_choice('ui.catalogue.results', $courses->total(), ['count' => $courses->total()]) }}</p>
         </div>
         <div class="flex items-center gap-2">
+            <div class="inline-flex overflow-hidden rounded-sm border border-line bg-surface" role="group" aria-label="{{ __('ui.catalogue.view_label') }}">
+                <button type="button" class="cursor-pointer px-3 py-2 text-sm" :class="view === 'grid' ? 'bg-brand text-white' : 'text-ink hover:bg-surface-2'" :aria-pressed="(view === 'grid').toString()" x-on:click="setView('grid')" title="{{ __('ui.catalogue.view_grid') }}" aria-label="{{ __('ui.catalogue.view_grid') }}"><x-ui.icon name="th-large" /></button>
+                <button type="button" class="cursor-pointer border-s border-line px-3 py-2 text-sm" :class="view === 'flow' ? 'bg-brand text-white' : 'text-ink hover:bg-surface-2'" :aria-pressed="(view === 'flow').toString()" x-on:click="setView('flow')" title="{{ __('ui.catalogue.view_flow') }}" aria-label="{{ __('ui.catalogue.view_flow') }}"><x-ui.icon name="images" /></button>
+            </div>
             <button type="button" class="btn-lite cursor-pointer rounded-sm border border-line bg-surface px-3 py-2 text-sm lg:hidden" x-on:click="filters = !filters"><x-ui.icon name="sliders-h" /> {{ __('ui.catalogue.filters') }}</button>
             <form method="GET" action="{{ url()->current() }}" class="flex items-center gap-2">
                 @foreach(request()->except(['sort', 'page']) as $k => $v)
@@ -78,12 +82,15 @@
             @if($courses->isEmpty())
                 <x-ui.card><x-ui.empty-state icon="search" :title="__('ui.catalogue.no_results')"><x-ui.button :href="url()->current()" variant="outline" size="sm">{{ __('ui.catalogue.clear') }}</x-ui.button></x-ui.empty-state></x-ui.card>
             @else
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div x-show="view === 'flow'" style="display:none">
+                    @include('themes.summit.partials.course-flow', ['courses' => $flowCourses, 'mandatoryIds' => $mandatory_ids])
+                </div>
+                <div x-show="view === 'grid'" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach($courses as $course)
                         <x-ui.course-card :course="$course" :mandatory="in_array($course->id, $mandatory_ids)" />
                     @endforeach
                 </div>
-                <div class="mt-6">{{ $courses->links() }}</div>
+                <div class="mt-6" x-show="view === 'grid'">{{ $courses->links() }}</div>
             @endif
         </section>
     </div>

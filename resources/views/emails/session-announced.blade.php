@@ -10,6 +10,8 @@
 <img src="{{ $message->embedData($coverData['bytes'], $coverData['name'], $coverData['mime']) }}" alt="" style="max-width:100%;height:auto;border-radius:6px;">
 
 @endif
+## {{ $announcement->session->title }}
+
 ## {{ __('ui.ann.event_details') }}
 
 @foreach($letter['speakers'] as $sp)

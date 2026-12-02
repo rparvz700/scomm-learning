@@ -73,7 +73,7 @@
         <section>
             <h2 class="mb-3 text-xl font-bold text-heading">{{ __('ui.course.content') }}</h2>
             @foreach($course->sections as $section)
-                <x-ui.accordion :title="$section->section_name" :meta="__('ui.catalogue.lectures', ['count' => $section->items->count()])" :open="$loop->first">
+                <x-ui.accordion :title="$section->section_name" :meta="__('ui.catalogue.lectures', ['count' => $section->items->where('item_type', 'lecture')->count()])" :open="$loop->first">
                     <ul class="divide-y divide-line-2">
                         @foreach($section->items as $lesson)
                             <li class="flex items-center justify-between gap-3 py-2 text-sm">

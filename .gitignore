@@ -41,3 +41,4 @@ error_log
 *.sql
 .env.backup*
 /lms_demo
+.env.qa

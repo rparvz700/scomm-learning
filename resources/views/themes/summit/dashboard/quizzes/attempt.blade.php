@@ -7,7 +7,7 @@
 @section('content')
 <div class="container-page max-w-5xl space-y-4 py-6">
     <x-ui.breadcrumb :items="[__('ui.inst.quiz_attempts') => route('courses_has_quiz'), $attempt->quiz->title => route('quiz_attempts', $attempt->quiz_id), __('ui.inst.review') => null]" />
-    <div class="flex flex-wrap items-center gap-3"><x-ui.avatar :name="$attempt->user->name" size="lg" /><div><h1 class="text-2xl font-bold text-heading">{{ $attempt->user->name }}</h1><p class="text-xs text-muted">{{ $attempt->created_at->diffForHumans() }} · {{ $attempt->course->title }}</p></div></div>
+    <div class="flex flex-wrap items-center gap-3"><x-ui.avatar :name="($attempt->user?->name ?? __('ui.common.deleted_user'))" size="lg" /><div><h1 class="text-2xl font-bold text-heading">{{ ($attempt->user?->name ?? __('ui.common.deleted_user')) }}</h1><p class="text-xs text-muted">{{ $attempt->created_at->diffForHumans() }} · {{ $attempt->course->title }}</p></div></div>
     <dl class="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
         @foreach([[__('ui.quiz.total_questions'), $attempt->questions_limit], [__('ui.quiz.answered'), $attempt->total_answered], [__('ui.inst.score'), $attempt->earned_scores.' / '.$attempt->total_scores.' ('.$attempt->earned_percent.'%)'], [__('ui.quiz.pass_mark_label'), $passing.'%']] as [$l, $v])
             <div class="rounded-md border border-line bg-surface p-3"><dt class="text-xs text-muted">{{ $l }}</dt><dd class="font-bold">{{ $v }}</dd></div>

@@ -136,8 +136,12 @@ class CourseController extends Controller
 
     public function newSection(int $course_id)
     {
-        $title = __t('curriculum');
         $course = $this->manageableCourse($course_id);
+        if (config('lms.theme') === 'summit') {
+            return redirect()->route('studio.outline', $course->id);   // sections are added in the course studio
+        }
+
+        $title = __t('curriculum');
 
         return view(theme('dashboard.courses.new_section'), compact('title', 'course'));
     }

@@ -11,8 +11,8 @@
         @foreach($pending as $e)
             <tr><td><strong>{{ $e->student?->name }}</strong><br><span class="text-xs text-muted">{{ $e->student?->email }} {{ $e->student?->emp_id }}</span></td><td>{{ $e->course?->title }}</td><td>{{ $e->enrolled_at?->translatedFormat('j M Y H:i') }}</td>
                 <td><form method="POST" action="{{ route('enrollment_decide', $e->id) }}" class="flex justify-end gap-2">@csrf
-                    <x-ui.button type="submit" name="decision" value="approve" size="sm" icon="check">{{ __('ui.studio.approve') }}</x-ui.button>
-                    <x-ui.button type="submit" name="decision" value="reject" size="sm" variant="outline" onclick="return confirm('{{ __('ui.outline.confirm_delete') }}')">{{ __('ui.inst.reject') }}</x-ui.button></form></td></tr>
+                    <x-ui.button type="submit" name="decision" value="approve" size="sm" icon="check">{{ __('ui.inst.approve_enrolment') }}</x-ui.button>
+                    <x-ui.button type="submit" name="decision" value="reject" size="sm" variant="outline" onclick="return confirm({{ \Illuminate\Support\Js::from(__('ui.inst.reject_confirm')) }})">{{ __('ui.inst.reject') }}</x-ui.button></form></td></tr>
         @endforeach</tbody></table></div>{{ $pending->links() }}@endif
 </div>
 </div>

@@ -12,6 +12,7 @@
     </script>
     @if(vite_ready())
         @vite(['resources/css/summit.css', 'resources/js/summit.js'])
+        <style>#main h1[tabindex="-1"]:focus,#main h1[tabindex="-1"]:focus-visible{outline:none;box-shadow:none}</style>
     @endif
     <link rel="stylesheet" href="{{ asset('assets/css/line-awesome.min.css') }}">
     @livewireStyles

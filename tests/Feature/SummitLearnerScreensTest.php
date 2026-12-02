@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Attempt;
 use App\Models\Category;
 use App\Models\Content;
 use App\Models\Course;
@@ -128,6 +129,24 @@ class SummitLearnerScreensTest extends TestCase
             ->assertJsonPath('feedback.correct', false)->assertJsonPath('feedback.correct_ids', [$right]);
         $this->get(route('quiz_attempt_url', $quiz->id))->assertRedirect();
         $this->get(route('single_quiz', [$course->slug, $quiz->id]))->assertOk()->assertSee(__('ui.quiz.right_answer'));   // and it is on the result page too
+    }
+
+    public function test_an_instructor_can_review_an_attempt_of_a_deleted_learner(): void
+    {
+        [$course, $quiz] = $this->quizCourse();
+        $admin = User::factory()->create(['user_type' => User::ROLE_ADMIN]);
+        $attempt = Attempt::create(['course_id' => $course->id, 'quiz_id' => $quiz->id, 'user_id' => null, 'status' => 'finished', 'questions_limit' => 1, 'total_answered' => 1, 'total_scores' => 1, 'ended_at' => now()]);
+
+        $this->actingAs($admin)->get(route('quiz_attempts', $quiz->id))->assertOk()->assertSee(__('ui.common.deleted_user'));
+        $this->actingAs($admin)->get(route('attempt_detail', $attempt->id))->assertOk()->assertSee(__('ui.common.deleted_user'));
+    }
+
+    public function test_the_old_new_section_page_leads_to_the_studio(): void
+    {
+        [$course] = $this->quizCourse();
+        $admin = User::factory()->create(['user_type' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)->get(route('new_section', $course->id))->assertRedirect(route('studio.outline', $course->id));
     }
 
     public function test_unenrolled_visitors_cannot_start_or_attempt(): void

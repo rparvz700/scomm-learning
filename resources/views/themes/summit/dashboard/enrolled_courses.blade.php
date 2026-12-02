@@ -127,7 +127,7 @@
                     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach(collect($ov['badges'])->sortByDesc('earned') as $badge)
                             <li class="flex items-start gap-3 rounded-md border border-line p-3 {{ $badge['earned'] ? 'bg-surface' : 'bg-surface-alt opacity-80' }}">
-                                <span class="relative flex size-10 shrink-0 items-center justify-center rounded-full text-xl {{ $badge['earned'] ? 'bg-brand text-white' : 'bg-surface-2 text-muted' }} {{ $badge['new'] ? 'motion-safe:animate-pulse' : '' }}"><x-ui.icon :name="$badge['icon']" />@if($badge['earned'])<span class="sr-only">{{ __('ui.status.completed') }}</span><span aria-hidden="true" style="position:absolute;inset-inline-end:-.3rem;bottom:-.3rem;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--success,#1a7f4b);color:#fff;border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:.65rem;line-height:1"><i class="la la-check"></i></span>@endif</span>
+                                <span class="relative flex size-10 shrink-0 items-center justify-center rounded-full text-xl {{ $badge['earned'] ? 'bg-brand text-on-brand' : 'bg-surface-2 text-muted' }} {{ $badge['new'] ? 'motion-safe:animate-pulse' : '' }}"><x-ui.icon :name="$badge['icon']" />@if($badge['earned'])<span class="sr-only">{{ __('ui.status.completed') }}</span><span aria-hidden="true" style="position:absolute;inset-inline-end:-.3rem;bottom:-.3rem;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--success,#1a7f4b);color:#fff;border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:.65rem;line-height:1"><i class="la la-check"></i></span>@endif</span>
                                 <div class="min-w-0">
                                     <p class="text-sm font-bold text-heading">{{ __('ui.badges.'.$badge['key'].'.name') }} @if($badge['new'])<x-ui.badge variant="success">{{ __('ui.ov.badge_new') }}</x-ui.badge>@endif</p>
                                     <p class="text-xs text-muted">{{ __('ui.badges.'.$badge['key'].'.how') }}</p>
@@ -161,7 +161,7 @@
             <div x-data="{ f: '{{ $groups['in_progress']->isNotEmpty() ? 'in_progress' : ($groups['not_started']->isNotEmpty() ? 'not_started' : 'completed') }}' }" class="space-y-4">
                 <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('ui.ov.filter') }}">
                     @foreach($groups as $name => $items)
-                        <button type="button" x-on:click="f = '{{ $name }}'" :aria-pressed="(f === '{{ $name }}').toString()" :class="f === '{{ $name }}' ? 'bg-brand text-white' : 'border border-line text-ink hover:bg-surface-alt'" class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold">{{ __('ui.my.'.$name) }} ({{ $items->count() }})</button>
+                        <button type="button" x-on:click="f = '{{ $name }}'" :aria-pressed="(f === '{{ $name }}').toString()" :class="f === '{{ $name }}' ? 'bg-brand text-on-brand' : 'border border-line text-ink hover:bg-surface-alt'" class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold">{{ __('ui.my.'.$name) }} ({{ $items->count() }})</button>
                     @endforeach
                 </div>
                 @foreach($groups as $name => $items)

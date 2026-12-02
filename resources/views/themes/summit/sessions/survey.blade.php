@@ -80,7 +80,7 @@
                                     @php($checked = $state === 'done' ? (string) $answers->get($question->id) === (string) $value : (string) old('answers.'.$question->id) === (string) $value)
                                     <label class="cursor-pointer text-center">
                                         <input type="radio" name="answers[{{ $question->id }}]" value="{{ $value }}" class="peer sr-only" @checked($checked) @disabled($state === 'done')>
-                                        <span class="block rounded-sm border border-line px-1 py-2 text-sm font-bold text-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand">{{ $value }}<span class="mt-0.5 hidden text-[11px] font-normal sm:block">{{ __('ui.sessions.'.$key) }}</span></span>
+                                        <span class="block rounded-sm border border-line px-1 py-2 text-sm font-bold text-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-on-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand">{{ $value }}<span class="mt-0.5 hidden text-[11px] font-normal sm:block">{{ __('ui.sessions.'.$key) }}</span></span>
                                     </label>
                                 @endforeach
                             </div>
