@@ -70,7 +70,8 @@
 @endpush
 
 @section('content')
-<div class="container-page grid gap-6 py-4 lg:grid-cols-[1fr_21rem]" x-data="lecturePlayer(@js($cfg))">
+<style>.lec-tabs::-webkit-scrollbar{display:none}@media (max-width:1023px){.lec-grid{grid-template-columns:minmax(0,1fr)}.lec-grid>*{min-width:0}}</style>
+<div class="lec-grid container-page grid gap-6 py-4 lg:grid-cols-[1fr_21rem]" x-data="lecturePlayer(@js($cfg))">
     <div class="min-w-0 space-y-4">
         <nav class="text-sm"><a href="{{ route('course', $course->slug) }}" class="text-link"><x-ui.icon name="angle-left" class="rtl:rotate-180" /> {{ $course->title }}</a></nav>
 
@@ -90,7 +91,22 @@
         @endif
 
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold text-heading">{{ $lecture->title }} @if($isOpen)<button type="button" x-on:click="toggleBookmark" :aria-pressed="bookmarked.toString()" class="ms-1 cursor-pointer align-middle text-xl" aria-label="{{ __('ui.tools.bookmark') }}"><i class="la" :class="bookmarked ? 'la-bookmark text-warning-text' : 'la-bookmark text-muted'" aria-hidden="true"></i></button>@endif</h1>
+            <h1 class="text-2xl font-bold text-heading">{{ $lecture->title }} @if($isOpen)<span class="ms-1 align-middle" x-data="{ busy: false, msg: '', ok: true, t: null,
+    say(m, ok) { this.msg = m; this.ok = ok; clearTimeout(this.t); this.t = setTimeout(() => this.msg = '', 3500); },
+    async flip() {
+        if (this.busy) return; this.busy = true;
+        try {
+            const r = await fetch(@js(route('player_bookmark', $lecture->id)), { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': @js(csrf_token()), Accept: 'application/json', 'Content-Type': 'application/json' }, body: '{}' });
+            if (!r.ok) throw r.status;
+            const d = await r.json(); bookmarked = !!d.bookmarked;
+            this.say(bookmarked ? @js(__('ui.tools.bookmark_added')) : @js(__('ui.tools.bookmark_removed')), true);
+        } catch (e) { this.say(@js(__('ui.tools.bookmark_failed')).replace(':status', typeof e === 'number' ? e : 'network'), false); }
+        this.busy = false;
+    } }">
+    <button type="button" x-on:click="flip()" :disabled="busy" :aria-pressed="bookmarked.toString()" class="cursor-pointer text-xl" aria-label="{{ __('ui.tools.bookmark') }}"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" style="display:block;transition:transform .2s ease" :style="bookmarked ? 'transform:scale(1.12);color:#e5a100' : 'color:inherit;opacity:.6'"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" :fill="bookmarked ? 'currentColor' : 'none'"/></svg></button>
+    <span role="status" aria-live="polite" x-show="msg" x-cloak x-transition.opacity class="rounded-md px-4 py-2.5 text-sm font-bold text-white shadow-lg" :style="'position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);z-index:60;max-width:90vw;background:' + (ok ? '#15803d' : '#b91c1c')" x-text="msg"></span>
+</span>
+            @endif</h1>
             <div class="flex items-center gap-2">
                 @if($prev)<x-ui.button :href="route('single_'.$prev->item_type, [$course->slug, $prev->id])" variant="outline" size="sm" icon="angle-left">{{ __('ui.player.previous') }}</x-ui.button>@endif
                 @if($isOpen && $isEnrolled)
@@ -104,11 +120,11 @@
             </div>
         </div>
 
-        <div role="tablist" class="flex gap-1 border-b border-line">
+        <div role="tablist" class="lec-tabs flex gap-1 border-b border-line" style="overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none">
             @foreach(array_filter(['overview' => __('ui.player.overview'), 'notes' => __('ui.player.notes'), 'qa' => __('ui.player.qa'), 'reviews' => __('ui.course.reviews'), 'announcements' => ($isEnrolled || $extra['team']) ? __('ui.tools.announcements') : null, 'tools' => ($isEnrolled || $extra['team']) ? __('ui.tools.title') : null]) as $key => $label)
                 <button type="button" role="tab" x-on:click="tab = '{{ $key }}'" :aria-selected="(tab === '{{ $key }}').toString()"
                     :class="tab === '{{ $key }}' ? 'border-brand text-heading' : 'border-transparent text-muted hover:text-ink'"
-                    class="-mb-px cursor-pointer border-b-2 px-4 py-2.5 text-sm font-bold">{{ $label }}</button>
+                    class="-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-bold">{{ $label }}</button>
             @endforeach
         </div>
 

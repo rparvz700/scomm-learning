@@ -90,15 +90,29 @@
         @if($x['reminder'])<form method="POST" action="{{ route('reminder_delete', $course->id) }}">@csrf @method('DELETE')<x-ui.button type="submit" size="sm" variant="ghost">{{ __('ui.tools.reminder_off') }}</x-ui.button></form>@endif
     </x-ui.card>
 
+    @php
+        $here = isset($lecture) ? $lecture->id : null;   // on a lesson page the current lesson's bookmark and notes are live (they change without a reload)
+        $otherBookmarks = collect($x['bookmarks'])->reject(fn ($b) => $b['id'] === $here);
+        $otherNotes = collect($x['notes'])->reject(fn ($rows, $id) => (int) $id === $here);
+    @endphp
     <x-ui.card class="space-y-2"><h2 class="text-lg font-bold text-heading"><x-ui.icon name="bookmark" /> {{ __('ui.tools.bookmarks') }}</h2>
-        <ul class="text-sm">@forelse($x['bookmarks'] as $b)<li><a class="text-link hover:underline" href="{{ route('single_lecture', [$course->slug, $b['id']]) }}">{{ $b['title'] }}</a></li>@empty<li class="text-muted">{{ __('ui.tools.no_bookmarks') }}</li>@endforelse</ul></x-ui.card>
+        <ul class="text-sm">
+            @if($here)<li x-show="bookmarked" x-cloak><a class="text-link hover:underline" href="{{ route('single_lecture', [$course->slug, $here]) }}">{{ $lecture->title }}</a></li>@endif
+            @foreach($otherBookmarks as $b)<li><a class="text-link hover:underline" href="{{ route('single_lecture', [$course->slug, $b['id']]) }}">{{ $b['title'] }}</a></li>@endforeach
+            @if($here)<li class="text-muted" x-show="! bookmarked && {{ $otherBookmarks->isEmpty() ? 'true' : 'false' }}" x-cloak>{{ __('ui.tools.no_bookmarks') }}</li>
+            @elseif($otherBookmarks->isEmpty())<li class="text-muted">{{ __('ui.tools.no_bookmarks') }}</li>@endif
+        </ul></x-ui.card>
 
     <x-ui.card class="space-y-2"><h2 class="text-lg font-bold text-heading"><x-ui.icon name="sticky-note" /> {{ __('ui.tools.my_notes') }}</h2>
-        @forelse($x['notes'] as $lessonId => $rows)
+        @if($here)
+            <div x-show="notes.length" x-cloak><p class="font-bold">{{ $lecture->title }}</p>
+                <ul class="text-sm"><template x-for="n in notes" :key="n.id"><li><button type="button" class="cursor-pointer font-mono text-link hover:underline" x-on:click="seek(n.position)" x-text="fmt(n.position)"></button> <span x-text="n.body"></span></li></template></ul></div>
+        @endif
+        @foreach($otherNotes as $lessonId => $rows)
             <div><p class="font-bold">{{ $x['lessonTitles'][$lessonId] ?? '' }}</p>
                 <ul class="text-sm">@foreach($rows as $n)<li><a class="font-mono text-link hover:underline" href="{{ route('single_lecture', [$course->slug, $lessonId]) }}?t={{ $n->position }}">{{ gmdate($n->position >= 3600 ? 'G:i:s' : 'i:s', $n->position) }}</a> {{ $n->body }}</li>@endforeach</ul></div>
-        @empty
-            <p class="text-sm text-muted">{{ __('ui.tools.no_notes') }}</p>
-        @endforelse</x-ui.card>
+        @endforeach
+        @if($here)<p class="text-sm text-muted" x-show="notes.length === 0 && {{ $otherNotes->isEmpty() ? 'true' : 'false' }}" x-cloak>{{ __('ui.tools.no_notes') }}</p>
+        @elseif($otherNotes->isEmpty())<p class="text-sm text-muted">{{ __('ui.tools.no_notes') }}</p>@endif</x-ui.card>
 </section>
 @endif

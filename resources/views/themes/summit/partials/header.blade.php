@@ -17,12 +17,12 @@
     }
 @endphp
 <header class="sticky top-0 z-30 bg-header text-white" x-data="{ menu: false }">
-    <div class="container-page flex h-16 items-center gap-3">
-        <button type="button" class="cursor-pointer rounded-sm p-2 text-2xl hover:bg-white/15 lg:hidden" x-on:click="menu = !menu" :aria-expanded="menu.toString()" aria-label="{{ __('ui.nav.menu') }}">
+    <div class="container-page relative flex h-16 items-center gap-3">
+        <button type="button" class="hdr-rest cursor-pointer rounded-sm p-2 text-2xl hover:bg-white/15 lg:hidden" x-on:click="menu = !menu" :aria-expanded="menu.toString()" aria-label="{{ __('ui.nav.menu') }}">
             <i class="la la-bars" aria-hidden="true"></i>
         </button>
 
-        <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ __('ui.app.name') }}">
+        <a href="{{ route('home') }}" class="hdr-rest shrink-0" aria-label="{{ __('ui.app.name') }}">
             <img src="{{ asset('themes/summit/brand/logo-full-on-dark.svg') }}" alt="{{ __('ui.app.name') }}" class="brand-full h-8 w-auto">
             <img src="{{ asset('themes/summit/brand/logo-mark.svg') }}" alt="" aria-hidden="true" class="brand-mark h-8 w-8">
         </a>
@@ -35,11 +35,11 @@
             @if($manage)@include('themes.summit.partials.manage-menu', ['groups' => $manage])@endif
         </nav>
 
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 max-sm:flex max-sm:justify-end">
             <livewire:shell.search />
         </div>
 
-        <div class="flex items-center gap-1">
+        <div class="hdr-rest flex items-center gap-1">
             @auth
                 <livewire:shell.notifications />
             @endauth
